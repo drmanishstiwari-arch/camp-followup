@@ -118,6 +118,7 @@ header .w{width:100%}header h1{font-size:19px;line-height:1.2;font-weight:700}he
 #key button{--t:#fff;border:0;border-radius:18px;padding:10px 14px 8px;min-height:88px;color:var(--t);background:var(--f);display:flex;flex-direction:column;justify-content:center;text-align:left;box-shadow:inset 0 3px 0 #ffffff59,0 6px 0 var(--l),0 12px 16px #14304f33}
 #key button span{color:inherit;font-size:15px;font-weight:600;line-height:1.15}#key b{font-size:34px;font-weight:800;line-height:1}
 #key [data-g=green]{--f:#12813a;--l:#0a5425}#key [data-g=yellow]{--f:#ffc93d;--l:#c48e00;--t:#14304f}#key [data-g=red]{--f:#d62650;--l:#94112e}#key [data-g=grey]{--f:#56708c;--l:#34485f}
+#key [data-k=came]{--f:#1c67c9;--l:#114485}#key [data-k=surgery]{--f:#6a55cf;--l:#443394}@media(min-width:900px){#key{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #key button:active,#key [aria-pressed=true]{transform:translateY(5px);box-shadow:inset 0 3px 6px #0003,0 1px 0 var(--l)}#key [aria-pressed=true]{outline:3px solid #14304f;outline-offset:2px}#key [aria-pressed=true] span{color:inherit;text-decoration:none}
 #sum{color:#1d4420;margin:14px 0 0;font-size:16px}#sum:empty{display:none}
 #tools{padding-block:14px 10px}#q{border:0;border-radius:16px;min-height:52px;font-size:17px;box-shadow:inset 0 3px 5px #14304f2b,inset 0 0 0 1px #14304f2e}
@@ -302,7 +303,7 @@ const MISS=['noans','off','cut'];
 const SAY={hi:['हिन्दी','नमस्ते, मैं डॉ. मनीष तिवारी की टीम से बोल रहा हूँ (बोल रही हूँ)। कैंप में डॉक्टर ने आपको देखा था। डॉक्टर चाहते हैं कि आप एक बार अस्पताल आकर दिखा लें। आप किस दिन आ सकते हैं?','अगर मरीज़ मना करे: आने में क्या दिक्कत है, हमें बताइए। घर के किसी बड़े से एक बार बात करा दीजिए। देर मत कीजिए, एक बार ज़रूर दिखा लीजिए।','नमस्ते। यह संदेश डॉ. मनीष तिवारी की टीम से है। डॉक्टर चाहते हैं कि आप एक बार अस्पताल आकर दिखा लें। आप किस दिन आ सकते हैं? कृपया जवाब दें या हमें फ़ोन करें।'],
 bn:['বাংলা','নমস্কার, আমি ডা. মনীশ তিওয়ারির টিম থেকে বলছি। ক্যাম্পে ডাক্তারবাবু আপনাকে দেখেছিলেন। ডাক্তারবাবু চান আপনি একবার হাসপাতালে এসে দেখিয়ে যান। আপনি কোন দিন আসতে পারবেন?','রোগী না বললে: আসতে কী অসুবিধা, আমাদের বলুন। বাড়ির বড় কারও সঙ্গে একবার কথা বলিয়ে দিন। দেরি করবেন না, একবার অবশ্যই দেখিয়ে নিন।','নমস্কার। এই বার্তা ডা. মনীশ তিওয়ারির টিম থেকে। ডাক্তারবাবু চান আপনি একবার হাসপাতালে এসে দেখিয়ে যান। আপনি কোন দিন আসতে পারবেন? দয়া করে উত্তর দিন বা আমাদের ফোন করুন।'],
 en:['English','Hello, I am calling from Dr. Manish Tiwari\'s team. The doctor saw you at the camp. He would like you to come to the hospital once for a check. Which day can you come?','If the patient refuses: What is making it difficult to come? Please let me speak to an elder in the family. Please do not delay, come once and get it checked.','Hello. This message is from Dr. Manish Tiwari\'s team. The doctor would like you to come to the hospital once for a check. Which day can you come? Please reply or call us.']};
-const T={mine:'My calls',due:'All due',next:'Coming up',notcome:'Not come yet',appt:'Appointments',came:'Came to OPD',done:'Follow-up closed',all:'All',chat:'Team chat'};
+const T={mine:'My calls',due:'All due',next:'Coming up',notcome:'Not come yet',appt:'Appointments',came:'Came to OPD',surgery:'Had surgery',done:'Follow-up closed',all:'All',chat:'Team chat'};
 const F=['provider','name','age','sex','regn','phone','alt','assign','camp','place'],YN=['booked','opd','surgery'];
 let db=null,assets=null,sample=null,user=null,me='',names={},rows=[],chat=[],ready=false,tab='mine',grp='',cur=null,mode='',err='',Y={},O='',W='',lang='hi',blob=null;
 try{lang=SAY[localStorage.getItem('lang')]?localStorage.getItem('lang'):'hi'}catch{}
@@ -317,7 +318,7 @@ const visit=r=>r.booked==='yes'&&r.appt&&r.opd!=='yes'&&r.need!=='no'&&r.appt>=p
 const at=r=>r.next?r.next+'T'+(r.nextT||'00:00'):'';
 const due=r=>r.need!=='no'&&(r.need!=='yes'||!r.next||at(r)<=now()||missed(r)||visit(r));
 const own=r=>!r.assign||r.assign===me||(CF.admin&&!CF.team.some(t=>t.id===r.assign));
-const inTab={mine:r=>due(r)&&own(r),due,next:r=>r.need==='yes'&&!due(r),notcome:r=>r.opd!=='yes',appt:r=>r.booked==='yes'&&r.opd!=='yes',came:r=>r.opd==='yes',done:r=>r.need==='no',all:()=>true,chat:()=>false};
+const inTab={mine:r=>due(r)&&own(r),due,next:r=>r.need==='yes'&&!due(r),notcome:r=>r.opd!=='yes',appt:r=>r.booked==='yes'&&r.opd!=='yes',came:r=>r.opd==='yes',surgery:r=>r.surgery==='yes',done:r=>r.need==='no',all:()=>true,chat:()=>false};
 const why=r=>r.need==='no'?'Follow-up closed':missed(r)?'Visit day passed, '+show(r.appt):visit(r)?'Remind about visit, '+show(r.appt):r.need!=='yes'?(log(r).length?'Follow-up not decided':'New, first call needed'):!r.next?'No date set':r.next<plus(0)?'Overdue, '+show(r.next):(r.next===plus(0)?'Today':show(r.next))+(r.nextT?', '+tm(r.nextT):'');
 const digits=s=>String(s||'').replace(/\D/g,'').slice(-10),outL=k=>OUT.find(o=>o[0]===k)?.[1]||'Follow-up done';
 const logLine=l=>`${esc(show(l.at))} ${esc(tm(String(l.at||'').slice(11,16)))}: ${esc(outL(l.out))}${l.text?'. '+esc(l.text):''}${l.by&&names[l.by]?' ('+esc(names[l.by])+')':''}`;
@@ -329,8 +330,8 @@ function draw(){
  const n=g=>rows.filter(r=>g[3].includes(stat(r)[0])).length,d=rows.filter(due).length,c=f=>rows.filter(f).length;
  $('lead').textContent=err||(!ready?'Loading patients…':!rows.length?'No patients added yet.':`${d} of ${rows.length} patients need a call now.`);
  $('bar').innerHTML=GR.filter(n).map(g=>`<i style="flex:${n(g)};background:${g[2]}"></i>`).join('');
- $('key').innerHTML=GR.map(g=>`<button data-g="${g[0]}" aria-pressed="${grp===g[0]}"><b>${n(g)}</b><span>${g[1]}</span></button>`).join('');
- $('sum').textContent=rows.length?`${c(inTab.appt)} waiting for appointment, ${c(inTab.came)} came to OPD, ${c(r=>r.surgery==='yes')} had surgery.`:'';
+ $('key').innerHTML=GR.map(g=>`<button data-g="${g[0]}" aria-pressed="${grp===g[0]}"><b>${n(g)}</b><span>${g[1]}</span></button>`).join('')+[['came','Reported to OPD'],['surgery','Underwent surgery']].map(x=>`<button data-k="${x[0]}" aria-pressed="${!grp&&tab===x[0]}"><b>${c(inTab[x[0]])}</b><span>${x[1]}</span></button>`).join('');
+ $('sum').textContent=c(inTab.appt)?`${c(inTab.appt)} waiting for ${c(inTab.appt)===1?'an appointment':'appointments'}.`:'';
  $('tabs').innerHTML=Object.keys(T).filter(k=>k!=='chat').map(k=>`<button data-t="${k}" aria-pressed="${k===tab&&!grp}">${T[k]} ${c(inTab[k])}</button>`).join('');
  document.querySelectorAll('#dock [data-t]').forEach(b=>b.setAttribute('aria-pressed',!grp&&b.dataset.t===tab));$('dock').querySelector('em').textContent=c(inTab.mine)||'';$('tools').hidden=$('tabs').hidden=tab==='chat';document.body.classList.toggle('chatting',tab==='chat');
  $('chat').hidden=tab!=='chat';$('list').hidden=tab==='chat';
@@ -402,7 +403,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();const r=find(cur);if(!r)return say
  $('lsave').disabled=true;if(await write(()=>db.doc('patients/'+cur).update(o),W==='stop'?'Saved. Follow-up closed.':'Saved. Next reminder: '+why({...r,...o})+'.'))$('ldlg').close();$('lsave').disabled=false};
 
 $('dock').onclick=$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;grp='';$('q').value='';draw();if(e.currentTarget===$('dock'))scrollTo({top:tab==='chat'?0:$('tools').offsetTop-8,behavior:'smooth'})}};
-$('key').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=grp===b.dataset.g?'':b.dataset.g;if(tab==='chat')tab='mine';$('q').value='';draw()}};
+$('key').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){tab=tab===b.dataset.k&&!grp?'due':b.dataset.k;grp=''}else{grp=grp===b.dataset.g?'':b.dataset.g;if(tab==='chat')tab='mine'}$('q').value='';draw();scrollTo({top:$('tools').offsetTop-8,behavior:'smooth'})};
 $('q').oninput=()=>{if(tab==='chat')tab='mine';draw()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ph)CF.photo(d.ph);else if(d.e)open(d.e);else if(d.l)openLog(d.l);else if(d.c)write(()=>db.doc('patients/'+d.c).update({opd:'yes'}),'Marked as came to OPD.')};
 $('cf').onsubmit=async e=>{e.preventDefault();const t=$('c-text').value.trim();if(t&&await write(()=>db.doc('chat/m'+nid()).set({at:now(),text:t,by:me})))$('c-text').value=''};
