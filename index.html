@@ -28,13 +28,16 @@ i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right
 </head><body>
 <style>#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:start center;justify-items:center;gap:2px;padding:max(8vh,40px) 24px 24px;text-align:center;background:url(scene.webp) 50% 100%/max(100%,760px) auto no-repeat,linear-gradient(#58b2f4,#c3e6ff 80%,#8fd65d 92%);color:#14304f;cursor:pointer;transition:opacity .35s}
 #splash img{width:min(62vw,270px);aspect-ratio:1;filter:drop-shadow(0 22px 22px #0006)}#splash b{font-size:clamp(30px,8vw,42px);line-height:1.1;margin-top:4px}#splash p{font-size:20px;font-weight:600;line-height:1.25;color:#14304f;max-width:20em;text-wrap:balance}#splash small{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));font-size:15px;color:#14304f}
+#splash button{margin-top:22px;min-height:66px;padding:6px 44px;font-size:24px;border-radius:20px;--f:#d62650;--l:#94112e;--t:#fff}
 html.starting dialog{visibility:hidden}html.starting{overflow:hidden}</style>
-<div id="splash" role="img" aria-label="Camp follow-up. Cancer patient support, one call at a time."><img id="sp-l" alt=""><b>Camp follow-up</b><p>Cancer patient support, one call at a time</p><small>Dr. Manish Tiwari’s care team</small></div>
-<script>(()=>{const s=document.getElementById('splash'),h=document.documentElement;let mute=false,over=false;try{mute=!!localStorage.getItem('cf-mute')}catch{}h.classList.add('starting');
-document.getElementById('sp-l').src=matchMedia('(prefers-reduced-motion:reduce)').matches?'still.webp':'logo.webp';
-// Opening music: plays by itself where the phone allows it, otherwise at the first touch in the first minute
-if(!mute){const a=new Audio('open.mp3'),T=['touchend','click','keydown'],t0=Date.now();a.preload='auto';window.CFmusic=a;const stop=()=>T.forEach(t=>removeEventListener(t,play,true)),play=()=>{if(Date.now()-t0>60000)return stop();a.play().then(stop,()=>{})};T.forEach(t=>addEventListener(t,play,true));play();document.addEventListener('visibilitychange',()=>{if(document.hidden){a.pause();stop()}})}
-const end=()=>{if(over)return;over=true;removeEventListener('click',end,true);h.classList.remove('starting');s.style.opacity=0;setTimeout(()=>s.remove(),350)};addEventListener('click',end,true);setTimeout(end,3400)})()</script>
+<div id="splash"><img id="sp-l" alt=""><b>Camp follow-up</b><p>Cancer patient support, one call at a time</p><button id="sp-go" type="button" hidden>Open app</button><small>Dr. Manish Tiwari’s care team</small></div>
+<script>(()=>{const s=document.getElementById('splash'),h=document.documentElement,g=document.getElementById('sp-go'),l=document.getElementById('sp-l'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let mute=false,over=false,wait=false,timer=0;try{mute=!!localStorage.getItem('cf-mute')}catch{}h.classList.add('starting');l.src=calm?'still.webp':'logo.webp';
+const end=()=>{if(over)return;over=true;clearTimeout(timer);removeEventListener('click',tap,true);h.classList.remove('starting');s.style.opacity=0;setTimeout(()=>s.remove(),350)},later=n=>{clearTimeout(timer);timer=setTimeout(end,n)};
+// The music plays by itself where the phone allows it. Where sound needs a touch, this page waits with one button, so the music belongs to the opening.
+const a=mute?null:new Audio('open.mp3');if(a){a.preload='auto';window.CFmusic=a;document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause()})}
+function tap(e){if(!wait)return end();e.preventDefault();e.stopPropagation();wait=false;g.style.visibility='hidden';a.play().catch(()=>{});if(!calm)fetch('logo.webp').then(r=>r.blob()).then(b=>{l.src=URL.createObjectURL(b)}).catch(()=>{});later(3000)}
+addEventListener('click',tap,true);addEventListener('keydown',e=>{if(wait&&(e.key==='Enter'||e.key===' '))tap(e)},true);later(3400);
+a?.play().catch(e=>{if(e.name==='NotAllowedError'&&!over){clearTimeout(timer);wait=true;g.hidden=false}})})()</script>
 
 <style>
 header{background:var(--head);color:#fff;padding:28px 0 24px}
@@ -214,7 +217,8 @@ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 const m=/^#join=([a-f0-9]{40})$/.exec(location.hash);if(m){code=m[1];LS.set('cf-code',code);history.replaceState(null,'',location.pathname)}
 let add='';const am=/^#add=(.+)$/.exec(location.hash);if(am){try{add=decodeURIComponent(am[1]).slice(0,1000)}catch{}history.replaceState(null,'',location.pathname)}
 const api=async(a,d={})=>{const c=new AbortController,to=setTimeout(()=>c.abort(),90000);let j;try{j=await(await fetch(window.CF_API,{method:'POST',body:JSON.stringify({...d,a,t:code}),signal:c.signal})).json()}finally{clearTimeout(to)}if(!j.ok){const e=new Error(j.error);if(j.error==='code'){code='';LS.set('cf-code','');gate('This link is no longer valid. Ask Dr Manish for a new one.')}throw e}return j};
-function gate(t){st=null;for(const k in subs)subs[k]({docs:[],metadata:{}});$('g-msg').textContent=t||'';if(!$('gate').open)$('gate').showModal()}
+function gate(t){st=null;for(const k in subs)subs[k]({docs:[],metadata:{}});$('g-msg').textContent=t||'';gated=true;const op=()=>{if(!gated||$('gate').open)return;document.documentElement.classList.contains('starting')?setTimeout(op,150):$('gate').showModal()};op()}
+let gated=false;
 // Outbox: every save shows at once and is sent in the background. Unsent entries survive closing the app and leave the phone once sent.
 let Q=[],quid='',running=false,fails=0,timer=0,busy=0,seen='';
 const box=new Promise(r=>{try{const o=indexedDB.open('camp-outbox',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch{r(null)}});
@@ -277,7 +281,7 @@ addEventListener('DOMContentLoaded',()=>{
  $('n-test').onclick=async()=>{$('n-state').textContent='Sending…';try{const r=(await api('test')).result;$('n-state').textContent=r==='sent'?'Sent. It should arrive in a few seconds.':'Notification was '+r}catch{$('n-state').textContent='Could not send. Check the connection.'}};
  $('c-copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('i-copied').hidden=false,()=>{});
  $('t-form').onsubmit=async e=>{e.preventDefault();const n=$('t-name').value.trim();if(n&&await invite({name:n},n))$('t-name').value=''};
- $('g-form').onsubmit=async e=>{e.preventDefault();const c=/[a-f0-9]{40}/.exec($('g-code').value);if(!c)return $('g-msg').textContent='Paste the full link or code you were sent.';code=c[0];$('g-msg').textContent='Checking…';try{await load();LS.set('cf-code',code);$('gate').close()}catch(x){if(x.message!=='code')$('g-msg').textContent='No connection. Try again.'}};
+ $('g-form').onsubmit=async e=>{e.preventDefault();const c=/[a-f0-9]{40}/.exec($('g-code').value);if(!c)return $('g-msg').textContent='Paste the full link or code you were sent.';code=c[0];$('g-msg').textContent='Checking…';try{await load();LS.set('cf-code',code);gated=false;$('gate').close()}catch(x){if(x.message!=='code')$('g-msg').textContent='No connection. Try again.'}};
  $('gate').oncancel=e=>e.preventDefault();state();if(!code)gate();else load().catch(()=>setTimeout(()=>load().catch(()=>{}),4000));$('sync-b').onclick=()=>{fails=0;pump()};addEventListener('online',pump);
  const mus=()=>$('s-mus').textContent=LS.get('cf-mute')?'Turn music on':'Turn music off';mus();$('s-mus').onclick=()=>{const off=LS.get('cf-mute');LS.set('cf-mute',off?'':'1');if(off){window.CFmusic??=new Audio('open.mp3');CFmusic.currentTime=0;CFmusic.play().catch(()=>{})}else window.CFmusic?.pause();mus()};
  if(!navigator.connection?.saveData)setTimeout(()=>{try{ask({fetch:true})}catch{}},6000);
