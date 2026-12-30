@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camp patient follow-up</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b4f4a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Camp calls"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1716);--ink:light-dark(#10211f,#e8f2f0);--mut:light-dark(#4f6562,#9fb7b3);--line:light-dark(#d5e0de,#26403d);--soft:light-dark(#edf5f3,#132624);--head:#0b4f4a;--hot:light-dark(#b93a14,#ff8a63);--btn:light-dark(#0b4f4a,#8fdcd2);--btnink:light-dark(#fff,#06211e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
+button.go{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+:focus-visible{outline:3px solid #e4793f;outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding-inline:16px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.yn button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.yn button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+</head><body>
+<style>
+header{background:var(--head);color:#fff;padding:28px 0 24px}
+header h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700}
+#lead{margin:8px 0 20px;color:#cfe9e5}
+#bar{display:flex;gap:3px;height:56px;border-radius:8px;overflow:hidden;background:#083b37}
+#bar i{display:block;min-width:6px}
+#key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+#key b{display:block;font-size:30px;line-height:1.1}#key span{font-size:14px;color:#cfe9e5;font-weight:400}
+#key button{border:0;border-top:4px solid;border-radius:0;background:none;color:#fff;text-align:left;padding:8px 0 4px;line-height:1.3}
+#key{align-items:start}#key [aria-pressed=true] span{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#sum{margin-top:12px;color:#cfe9e5}
+</style>
+<header><div class="w"><h1>Camp patient follow-up</h1><p id="lead">Loading patients…</p><div id="bar" aria-hidden="true"></div><div id="key"></div><p id="sum"></p><p id="sum"></p></div></header>
+<style>
+#tools{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px 8px}
+#q{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+#tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+#tabs button{flex:none;border:0;border-radius:0;background:none;padding:0 12px;color:var(--mut);border-bottom:3px solid transparent}
+#tabs [aria-pressed=true]{color:var(--ink);border-color:var(--hot)}
+#list{padding-bottom:60px}
+article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+article h3{font-size:18px}article p{color:var(--mut);font-size:15px;overflow-wrap:anywhere}
+.due{font-weight:700;text-align:right;font-size:15px}.late{color:var(--hot)}
+.stage{font-weight:600;color:var(--ink)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:600;text-decoration:none}
+article{grid-template-columns:auto minmax(0,1fr) auto}article .body{grid-column:2}article.np .body{grid-column:1/3}
+article img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}
+article .warn{color:var(--hot);font-weight:600}
+#chat{padding:16px 0 60px}#chat p{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#chat small{color:var(--mut);display:block}
+#cf{display:flex;gap:8px;margin-bottom:8px}#cf input{flex:1}
+article{grid-template-columns:auto minmax(0,1fr) auto}article .body{grid-column:2}article.np .body{grid-column:1/3}
+article img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}
+article .warn{color:var(--hot);font-weight:600}
+#chat{padding:16px 0 60px}#chat p{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#chat small{color:var(--mut);display:block}
+#cf{display:flex;gap:8px;margin-bottom:8px}#cf input{flex:1}
+.empty{padding:40px 0}.empty h2{margin-bottom:6px}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;background:#10211f;color:#fff;padding:12px 16px;border-radius:8px}
+@media(max-width:600px){article{grid-template-columns:auto minmax(0,1fr)}article .due{grid-column:1/-1;grid-row:1;text-align:left}#key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div id="nudge" hidden style="background:var(--soft)"><div class="w row" style="align-items:center;padding-block:10px"><span id="nudge-t" style="flex:1 1 200px;font-weight:600"></span><button class="go" id="nudge-b"></button></div></div>
+<main class="w">
+<div id="tools"><input id="q" type="search" placeholder="Search name, phone, place" aria-label="Search patients"><button class="go" id="add">Add patient</button><button id="imp">Paste from sheet</button><button id="csv" hidden>Export CSV</button><button id="set">Settings</button></div>
+<div id="tabs"></div><div id="list"></div><div id="chat" hidden><form id="cf"><input id="c-text" aria-label="Message to the team" placeholder="Message to the team" autocomplete="off"><button class="go">Send</button></form><div id="cl"></div></div></main>
+<div id="msg" role="status" hidden></div>
+<style>
+dialog{width:min(620px,calc(100vw - 24px));max-height:92dvh;overflow:auto;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0009}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+form h2,form .full{grid-column:1/-1}label{display:grid;gap:4px;font-size:14px;font-weight:600}
+form input,form select,form textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#hist{font-size:14px;color:var(--mut);overflow-wrap:anywhere}#hist p{padding:6px 0;border-top:1px solid var(--line)}
+@media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="dlg"><form id="f">
+<h2 id="ft">Add patient</h2>
+<div class="full" id="w-photo"><label>Patient photograph or slip<input id="p-file" type="file" accept="image/*"></label><p id="ph" style="font-size:14px;color:var(--mut)" role="status"></p></div>
+<label class="full">Provider's comment<input id="p-provider" autocomplete="off"></label>
+<label>Patient name<input id="p-name" required autocomplete="off"></label>
+<label>Age<input id="p-age" autocomplete="off"></label>
+<label>Sex<select id="p-sex"><option value=""></option><option>Male</option><option>Female</option><option>Other</option></select></label>
+<label>Registration date at Mumbai<input id="p-regn" type="date"></label>
+<label>Phone number<input id="p-phone" type="tel" autocomplete="off"></label>
+<label>Alternate phone number<input id="p-alt" type="tel" autocomplete="off"></label>
+<label>Marketing person name<input id="p-by" autocomplete="off"></label>
+<label>Who will call<select id="p-assign"></select></label>
+<label>Camp name<input id="p-camp" autocomplete="off"></label>
+<label class="full">Patient address or location<input id="p-place" autocomplete="off"></label>
+<label class="full">Patient's current status for the upcoming visit<select id="p-status"></select></label>
+<label class="full">Patient comments or feedback<textarea id="p-comment" rows="2"></textarea></label>
+<fieldset id="w-need" class="full"><legend>Needs follow-up?</legend><div class="yn" data-yn="need"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
+<label id="w-next">Next follow-up date<input id="p-next" type="date"></label><label id="w-nextT">Time to call (optional)<input id="p-nextT" type="time"></label>
+<fieldset id="w-done" class="full"><legend>Follow-up done?</legend><div class="yn" data-yn="done"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
+<label class="full" id="w-doneC">Follow-up comment<textarea id="p-doneC" rows="2"></textarea></label>
+<fieldset id="w-further" class="full"><legend>Needs further follow-up?</legend><div class="yn" data-yn="further"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
+<label class="full" id="w-newD">New follow-up date<input id="p-newD" type="date"></label>
+<fieldset id="w-booked" class="full"><legend>Book appointment?</legend><div class="yn" data-yn="booked"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
+<label class="full" id="w-appt">Appointment booking date<input id="p-appt" type="date"></label>
+<fieldset id="w-opd" class="full"><legend>Did the patient arrive at OPD?</legend><div class="yn" data-yn="opd"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset><fieldset id="w-surgery" class="full"><legend>Was surgery performed?</legend><div class="yn" data-yn="surgery"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
+<label class="full">Additional remarks or notes<textarea id="p-remarks" rows="2"></textarea></label>
+<div class="full" id="hist"></div>
+<p class="full" id="ferr" style="color:var(--hot);font-weight:600" role="alert"></p>
+<div class="full row"><button class="go" id="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div>
+</form></dialog>
+<dialog id="ldlg"><form id="lf">
+<h2 id="lt">Log call</h2><p class="full" id="ltip" style="color:var(--mut)"></p>
+<fieldset class="full"><legend>What happened on this call?</legend><div class="chips" id="outs"></div></fieldset>
+<label class="full" id="w-lappt">Which day will the patient come?<input id="l-appt" type="date"></label>
+<label class="full">Patient's current status<select id="l-status"></select></label>
+<label class="full">What did they say?<textarea id="l-note" rows="2"></textarea></label>
+<fieldset class="full"><legend>Remind us to call again</legend><div class="chips" id="whens"></div></fieldset>
+<label id="w-ld">Date<input id="l-date" type="date"></label><label id="w-lt">Time (optional)<input id="l-time" type="time"></label>
+<p class="full" id="lerr" style="color:var(--hot);font-weight:600" role="alert"></p>
+<div class="full row"><button class="go" id="lsave">Save call</button><button type="button" id="lcancel">Cancel</button></div>
+<details class="full"><summary style="cursor:pointer;padding:10px 0;font-weight:600">What to say to the patient</summary>
+<div class="chips" id="langs"></div><p id="say1" style="margin-top:12px;font-size:18px"></p><p id="say2" style="margin-top:12px;font-size:18px"></p>
+<div class="acts"><a id="wam" target="_blank" rel="noopener">Send WhatsApp reminder</a></div></details>
+</form></dialog>
+<dialog id="gate"><form id="g-form"><h2>Open with your link</h2><p class="full">Paste the personal link or code you were sent for this app.</p><label class="full">Link or code<input id="g-code" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="full" id="g-msg" role="alert"></p><div class="full"><button class="go">Open</button></div></form></dialog>
+<dialog id="pdlg"><p id="ph-t"></p><img id="ph-img" alt="Patient photograph" style="max-width:100%;display:block;margin-bottom:12px"><button id="ph-close">Close</button></dialog>
+<dialog id="instdlg"><h2 style="margin-bottom:12px">Put this app on your phone</h2>
+<ol id="ios" style="padding-left:22px;margin:0"><li>Your code is needed once inside the new app. <button id="c-copy">Copy code</button> <b id="i-copied" role="status" hidden>Code copied</b></li><li style="margin-top:10px">Tap the Share button <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px" role="img" aria-label="square with an arrow pointing up"><path d="M9 14V2M5 6l4-4 4 4M5 9H2v11h14V9h-3"/></svg> in your browser.</li><li style="margin-top:10px">Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li style="margin-top:10px">Open <b>Camp calls</b> from your Home Screen, paste the code, and tap <b>Turn on reminders</b>.</li></ol>
+<ol id="droid" style="padding-left:22px;margin:0" hidden><li>Open the menu (three dots) in your browser. Chrome works best.</li><li style="margin-top:10px">Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li style="margin-top:10px">Open <b>Camp calls</b> from your phone and tap <b>Turn on reminders</b>.</li></ol>
+<button id="inst-close" style="margin-top:16px">Close</button></dialog>
+<dialog id="sdlg"><h2 style="margin-bottom:12px">Settings</h2><h3>Call reminders</h3><p id="n-state" role="status" style="margin:4px 0 10px"></p><div class="row"><button class="go" id="n-on" hidden>Turn on</button><button id="n-test" hidden>Send a test</button><button id="n-off" hidden>Turn off</button></div>
+<button id="s-inst" style="margin-top:12px" hidden></button>
+<div id="admin" hidden style="margin-top:20px"><h3>Team</h3><p style="margin:4px 0 8px;color:var(--mut)">Each person gets a personal link. Removing them stops their access at once.</p><div id="t-list"></div><form id="t-form" style="margin-top:8px"><label class="full">Add a caller<input id="t-name" placeholder="Name" autocomplete="off"></label><div class="full"><button class="go">Create link</button></div></form><p id="t-out" role="status" style="margin-top:8px"></p><div class="acts" id="t-share" hidden><a id="t-wa" target="_blank" rel="noopener">Send on WhatsApp</a><button type="button" id="t-copy">Copy link</button></div><p id="t-last" style="margin-top:12px;font-size:14px;color:var(--mut);overflow-wrap:anywhere"></p></div>
+<button id="s-close" style="margin-top:16px">Close</button></dialog>
+<dialog id="idlg"><form id="if"><h2>Paste from your sheet</h2>
+<p class="full">In the Google Sheet, select all, including the heading row, and copy. Paste it here. Patients already in this list are skipped.</p>
+<label class="full">Sheet rows<textarea id="i-text" rows="8"></textarea></label>
+<div class="full row"><button class="go">Import</button><button type="button" id="icancel">Cancel</button></div></form></dialog>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),LS={get:k=>{try{return localStorage.getItem(k)||''}catch{return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+let code=LS.get('cf-code'),st=null,subs={},go;const ready=new Promise(r=>go=r);
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const m=/^#join=([a-f0-9]{40})$/.exec(location.hash);if(m){code=m[1];LS.set('cf-code',code);history.replaceState(null,'',location.pathname)}
+const api=async(a,d={})=>{const r=await fetch(window.CF_API,{method:'POST',body:JSON.stringify({...d,a,t:code})}),j=await r.json();if(!j.ok){const e=new Error(j.error);if(j.error==='code'){code='';LS.set('cf-code','');gate('This link is no longer valid. Ask Dr Manish for a new one.')}throw e}return j};
+function gate(t){st=null;for(const k in subs)subs[k]({docs:[],metadata:{}});$('g-msg').textContent=t||'';if(!$('gate').open)$('gate').showModal()}
+const emit=()=>{for(const k in subs)subs[k]({metadata:{fromCache:false},docs:st[k].map(({id,...v})=>({id,data:()=>v}))})};
+let busy=0;async function load(){if(!code)return;const n=busy,j=await api('list');if(n!==busy)return;const first=!st;st=j;CF.admin=j.me.admin;CF.team=j.team;team();if(first){go();push()}emit()}
+const send=async(a,d)=>{busy++;const j=await api(a,d);busy++;await load().catch(()=>{});return j};
+const doc=p=>{const [k,id]=p.split('/');return k==='chat'?{set:v=>send('chat',{id,text:v.text})}:{set:v=>send('save',{id,v,create:true}),update:v=>send('save',{id,v}),delete:()=>send('remove',{id})}};
+const b64=b=>new Promise((r,x)=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.onerror=x;f.readAsDataURL(b)});
+const caps={db:{doc,collection:k=>({onSnapshot:(f,e)=>{subs[k]=f;if(st)emit()}})},assets:{upload:async b=>({id:(await api('photo',{b64:await b64(b)})).id}),delete:async()=>{}},
+ user:{id:async()=>st.me.id,profiles:async a=>Object.fromEntries(a.map(i=>[i,{name:st.team.find(t=>t.id===i)?.name||'Former member'}]))},
+ downloads:{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click()}}};
+window.claude={use:async n=>{if(!caps[n])return null;await ready;return caps[n]}};
+let badge=-1;
+window.CF={admin:false,team:[],drawn:n=>{if(!st||n===badge)return;badge=n;if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});document.title=(n?`(${n}) `:'')+'Camp patient follow-up'},
+ photo:async id=>{$('ph-img').removeAttribute('src');$('ph-t').textContent='Opening the photograph…';$('pdlg').showModal();try{$('ph-img').src='data:image/jpeg;base64,'+(await api('view',{id})).b64;$('ph-t').textContent=''}catch{$('ph-t').textContent='The photograph could not be opened.'}}};
+// Install: one tap on Android, guided steps on iPhone (Apple allows no direct button)
+let inst=null;const droid=/Android/.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;state()});addEventListener('appinstalled',()=>{inst=null;LS.set('cf-inst','1');state()});
+async function install(){if(inst){const e=inst;inst=null;e.prompt();const c=await e.userChoice.catch(()=>({}));if(c.outcome!=='accepted')inst=null;return state()}
+ if(ios&&code)navigator.clipboard?.writeText(code).then(()=>$('i-copied').hidden=false,()=>{});$('ios').hidden=!ios;$('droid').hidden=ios;$('instdlg').showModal()}
+// OneSignal, same set-up as FlapShots and OralWatch
+const pushOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window&&location.protocol==='https:';
+window.OneSignalDeferred=window.OneSignalDeferred||[];let OS=null,osErr='';
+function push(){if(!pushOK()||!st.app){if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});return state()}
+ const s=document.createElement('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;s.onerror=()=>{osErr='Notifications could not load. Turn off any ad blocker and reopen the app.';state()};document.head.appendChild(s);
+ OneSignalDeferred.push(async o=>{try{const base=location.pathname.replace(/[^/]*$/,'');await o.init({appId:st.app,serviceWorkerPath:base.slice(1)+'sw.js',serviceWorkerParam:{scope:base},notifyButton:{enable:false},autoResubscribe:true});await o.login(st.me.id);OS=o;o.User.PushSubscription.addEventListener('change',state)}catch(e){osErr='Notifications could not start. Close and reopen the app.'}state()})}
+const on=()=>pushOK()&&Notification.permission==='granted'&&!!OS?.User.PushSubscription.optedIn;
+function state(){const need=ios&&!alone,o=on(),t=need?'On iPhone, notifications work only after you add this app to the Home Screen.':!pushOK()?'This browser cannot show notifications. Use Chrome on Android, or the Home Screen app on iPhone.':osErr?osErr:!st?.app?'Notifications are not set up yet.':Notification.permission==='denied'?'Notifications are blocked. Allow them for this app in your phone settings.':o?'Notifications are on for this phone.':'Notifications are off for this phone.';
+ $('n-state').textContent=t;$('n-on').hidden=need||!OS||o||Notification.permission==='denied';$('n-off').hidden=$('n-test').hidden=!o;const wantInst=!alone&&(ios||!!inst||(droid&&!LS.get('cf-inst')));CF.step=wantInst?'install':'push';
+ $('nudge').hidden=!st||(!wantInst&&(o||!OS||Notification.permission==='denied'));$('nudge-t').textContent=wantInst?'Put this app on your phone to open it in one tap and get call reminders.':'Turn on call reminders for this phone.';$('nudge-b').textContent=wantInst?(ios?'Add to Home Screen':'Install app'):'Turn on reminders';$('s-inst').hidden=alone||!(ios||droid||inst);$('s-inst').textContent=ios?'Add to Home Screen':'Install app'}
+const turnOn=async()=>{try{if(Notification.permission!=='granted')await OS.Notifications.requestPermission();if(Notification.permission==='granted')await OS.User.PushSubscription.optIn()}catch{}state()};
+function team(){const s=$('p-assign'),v=s.value;s.replaceChildren(new Option('Anyone in the team',''),...st.team.map(t=>new Option(t.name,t.id)));s.value=v;
+ $('admin').hidden=!st.me.admin;$('t-last').textContent=st.last?'Last notification: '+st.last:'';
+ $('t-list').replaceChildren(...st.team.filter(t=>!t.admin).map(t=>{const d=document.createElement('div'),n=document.createElement('b'),a=document.createElement('button'),b=document.createElement('button');d.className='row';d.style.cssText='align-items:center;padding:6px 0';n.textContent=t.name;n.style.flex='1';a.textContent='New link';b.textContent='Remove';a.type=b.type='button';
+  a.onclick=()=>invite({id:t.id},t.name);b.onclick=async()=>{if(b.textContent==='Remove'){b.textContent='Tap again to remove';return}try{await send('leave',{id:t.id})}catch{$('t-out').textContent='Could not remove. Try again.'}};d.append(n,a,b);return d}))}
+async function invite(d,name){$('t-out').textContent='Creating the link…';$('t-share').hidden=true;try{const {link}=await api('invite',d);$('t-out').textContent=`Link ready for ${name}. Send it only to ${name}: it opens the patient list.`;$('t-share').hidden=false;$('t-wa').href='https://wa.me/?text='+encodeURIComponent('Your personal link for the camp follow-up app. Do not share it.\n'+link);$('t-copy').onclick=()=>navigator.clipboard.writeText(link).then(()=>$('t-out').textContent='Link copied.',()=>{});load().catch(()=>{});return true}catch{$('t-out').textContent='Could not create the link. Try again.'}}
+addEventListener('DOMContentLoaded',()=>{
+ $('set').onclick=()=>{state();$('sdlg').showModal()};$('nudge-b').onclick=()=>CF.step==='install'?install():turnOn();$('s-inst').onclick=()=>{$('sdlg').close();install()};$('inst-close').onclick=()=>$('instdlg').close();$('s-close').onclick=()=>$('sdlg').close();$('ph-close').onclick=()=>$('pdlg').close();
+ $('n-on').onclick=turnOn;$('n-off').onclick=async()=>{await OS.User.PushSubscription.optOut();state()};
+ $('n-test').onclick=async()=>{$('n-state').textContent='Sending…';try{const r=(await api('test')).result;$('n-state').textContent=r==='sent'?'Sent. It should arrive in a few seconds.':'Notification was '+r}catch{$('n-state').textContent='Could not send. Check the connection.'}};
+ $('c-copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('i-copied').hidden=false,()=>{});
+ $('t-form').onsubmit=async e=>{e.preventDefault();const n=$('t-name').value.trim();if(n&&await invite({name:n},n))$('t-name').value=''};
+ $('g-form').onsubmit=async e=>{e.preventDefault();const c=/[a-f0-9]{40}/.exec($('g-code').value);if(!c)return $('g-msg').textContent='Paste the full link or code you were sent.';code=c[0];$('g-msg').textContent='Checking…';try{await load();LS.set('cf-code',code);$('gate').close()}catch(x){if(x.message!=='code')$('g-msg').textContent='No connection. Try again.'}};
+ $('gate').oncancel=e=>e.preventDefault();state();if(!code)gate();else load().catch(()=>{});
+ setInterval(()=>{if(!document.hidden)load().catch(()=>{})},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})})});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),arr=a=>Array.isArray(a)?a:[];
+// Status options and colours, as in the AppSheet app
+const ST=[['willing','Patient willing to come','#2fbf71'],['further','Will need further follow ups','#f2c230'],['notwilling','Patient not willing to come','#ee4b3c'],['bad','Bad Patient','#ee4b3c'],['','Status not set','#9db5b2']];
+const stat=r=>ST.find(x=>x[0]===(r.status||''))||ST[4];
+const GR=[['green','Willing to come','#2fbf71',['willing']],['yellow','Needs further follow-up','#f2c230',['further']],['red','Not willing or bad patient','#ee4b3c',['notwilling','bad']],['grey','Status not set','#9db5b2',['']]];
+// Call outcomes: key, label, suggested next reminder, status it sets
+const OUT=[['noans','No answer','2h'],['off','Phone switched off','d1'],['cut','Cut the call','d1'],['cold','Did not want to talk','d3','further'],['family','Spoke to family','d1','further'],['think','Will think about it','d3','further'],['come','Will come','visit','willing'],['refuse','Refused to come','d7','notwilling'],['wrong','Wrong number','d1']];
+const WH=[['2h','In 2 hours'],['eve','Evening, 6 pm'],['d1','Tomorrow'],['d3','In 3 days'],['d7','In a week'],['visit','Before the visit'],['date','Pick a date'],['stop','No more calls']];
+const MISS=['noans','off','cut'];
+const SAY={hi:['हिन्दी','नमस्ते, मैं डॉ. मनीष तिवारी की टीम से बोल रहा हूँ (बोल रही हूँ)। कैंप में डॉक्टर ने आपको देखा था। डॉक्टर चाहते हैं कि आप एक बार अस्पताल आकर दिखा लें। आप किस दिन आ सकते हैं?','अगर मरीज़ मना करे: आने में क्या दिक्कत है, हमें बताइए। घर के किसी बड़े से एक बार बात करा दीजिए। देर मत कीजिए, एक बार ज़रूर दिखा लीजिए।','नमस्ते। यह संदेश डॉ. मनीष तिवारी की टीम से है। डॉक्टर चाहते हैं कि आप एक बार अस्पताल आकर दिखा लें। आप किस दिन आ सकते हैं? कृपया जवाब दें या हमें फ़ोन करें।'],
+bn:['বাংলা','নমস্কার, আমি ডা. মনীশ তিওয়ারির টিম থেকে বলছি। ক্যাম্পে ডাক্তারবাবু আপনাকে দেখেছিলেন। ডাক্তারবাবু চান আপনি একবার হাসপাতালে এসে দেখিয়ে যান। আপনি কোন দিন আসতে পারবেন?','রোগী না বললে: আসতে কী অসুবিধা, আমাদের বলুন। বাড়ির বড় কারও সঙ্গে একবার কথা বলিয়ে দিন। দেরি করবেন না, একবার অবশ্যই দেখিয়ে নিন।','নমস্কার। এই বার্তা ডা. মনীশ তিওয়ারির টিম থেকে। ডাক্তারবাবু চান আপনি একবার হাসপাতালে এসে দেখিয়ে যান। আপনি কোন দিন আসতে পারবেন? দয়া করে উত্তর দিন বা আমাদের ফোন করুন।'],
+en:['English','Hello, I am calling from Dr. Manish Tiwari\'s team. The doctor saw you at the camp. He would like you to come to the hospital once for a check. Which day can you come?','If the patient refuses: What is making it difficult to come? Please let me speak to an elder in the family. Please do not delay, come once and get it checked.','Hello. This message is from Dr. Manish Tiwari\'s team. The doctor would like you to come to the hospital once for a check. Which day can you come? Please reply or call us.']};
+const T={mine:'My calls',due:'All due',next:'Coming up',notcome:'Not come yet',appt:'Appointments',came:'Came to OPD',done:'Follow-up closed',all:'All',chat:'Team chat'};
+const F=['assign','provider','name','age','sex','regn','phone','alt','by','camp','place','status','comment','next','nextT','appt','remarks'],TR=['doneC','newD'],YN=['need','done','further','booked','opd','surgery'];
+let db=null,assets=null,sample=null,user=null,me='',names={},rows=[],chat=[],ready=false,tab='mine',grp='',cur=null,mode='',err='',Y={},O='',W='',lang='hi',blob=null;
+try{lang=SAY[localStorage.getItem('lang')]?localStorage.getItem('lang'):'hi'}catch{}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const plus=(n,b)=>{const d=b?new Date(b+'T12:00'):new Date();d.setDate(d.getDate()+n);return iso(d)},now=()=>plus(0)+'T'+hm(new Date());
+const show=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''};
+const tm=t=>/^\d\d:\d\d$/.test(t||'')?new Date('2000-01-01T'+t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
+const log=r=>arr(r.log),last=r=>log(r).at(-1),streak=r=>{let n=0;for(const x of log(r).slice().reverse()){if(!MISS.includes(x.out))break;n++}return n};
+const missed=r=>r.booked==='yes'&&r.appt&&r.appt<plus(0)&&r.opd!=='yes'&&r.need!=='no'&&(last(r)?.at||'').slice(0,10)<=r.appt;
+// Visit reminders: 3 days before, the day before, and on the day, until a call is logged for each
+const visit=r=>r.booked==='yes'&&r.appt&&r.opd!=='yes'&&r.need!=='no'&&r.appt>=plus(0)&&[3,1,0].some(n=>{const d=plus(-n,r.appt);return d<=plus(0)&&(last(r)?.at||'').slice(0,10)<d});
+const at=r=>r.next?r.next+'T'+(r.nextT||'00:00'):'';
+const due=r=>r.need!=='no'&&(r.need!=='yes'||!r.next||at(r)<=now()||missed(r)||visit(r));
+const own=r=>!r.assign||r.assign===me||(CF.admin&&!CF.team.some(t=>t.id===r.assign));
+const inTab={mine:r=>due(r)&&own(r),due,next:r=>r.need==='yes'&&!due(r),notcome:r=>r.opd!=='yes',appt:r=>r.booked==='yes'&&r.opd!=='yes',came:r=>r.opd==='yes',done:r=>r.need==='no',all:()=>true,chat:()=>false};
+const why=r=>r.need==='no'?'Follow-up closed':missed(r)?'Visit day passed, '+show(r.appt):visit(r)?'Remind about visit, '+show(r.appt):r.need!=='yes'?'Follow-up not decided':!r.next?'No date set':r.next<plus(0)?'Overdue, '+show(r.next):(r.next===plus(0)?'Today':show(r.next))+(r.nextT?', '+tm(r.nextT):'');
+const digits=s=>String(s||'').replace(/\D/g,'').slice(-10),outL=k=>OUT.find(o=>o[0]===k)?.[1]||'Follow-up done';
+const logLine=l=>`${esc(show(l.at))} ${esc(tm(String(l.at||'').slice(11,16)))}: ${esc(outL(l.out))}${l.text?'. '+esc(l.text):''}${l.by&&names[l.by]?' ('+esc(names[l.by])+')':''}`;
+let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4500)};
+$('p-status').innerHTML=$('l-status').innerHTML=ST.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+
+function draw(){
+ if(ready)CF.drawn(rows.filter(inTab.mine).length);
+ const n=g=>rows.filter(r=>g[3].includes(stat(r)[0])).length,d=rows.filter(due).length,c=f=>rows.filter(f).length;
+ $('lead').textContent=err||(!ready?'Loading patients…':!rows.length?'No patients added yet.':`${d} of ${rows.length} patients need a call now.`);
+ $('bar').innerHTML=GR.filter(n).map(g=>`<i style="flex:${n(g)};background:${g[2]}"></i>`).join('');
+ $('key').innerHTML=GR.map(g=>`<button data-g="${g[0]}" aria-pressed="${grp===g[0]}" style="border-color:${g[2]}"><b>${n(g)}</b><span>${g[1]}</span></button>`).join('');
+ $('sum').textContent=rows.length?`${c(inTab.appt)} waiting for appointment, ${c(inTab.came)} came to OPD, ${c(r=>r.surgery==='yes')} had surgery.`:'';
+ $('tabs').innerHTML=Object.keys(T).map(k=>`<button data-t="${k}" aria-pressed="${k===tab&&!grp}">${T[k]}${k==='chat'?'':' '+c(inTab[k])}</button>`).join('');
+ $('chat').hidden=tab!=='chat';$('list').hidden=tab==='chat';
+ $('cl').innerHTML=chat.length?chat.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(m=>`<p><small>${esc(names[m.by]||'Team member')}, ${esc(show(m.at))} ${esc(tm(String(m.at||'').slice(11,16)))}</small>${esc(m.text)}</p>`).join(''):'<p>No messages yet.</p>';
+ const q=$('q').value.trim().toLowerCase(),g=GR.find(x=>x[0]===grp);
+ const l=rows.filter(q?r=>[r.name,r.phone,r.alt,r.place,r.camp,r.by].join(' ').toLowerCase().includes(q):g?r=>g[3].includes(stat(r)[0]):inTab[tab]).sort((a,b)=>due(b)-due(a)||at(a).localeCompare(at(b))||String(a.name).localeCompare(String(b.name)));
+ if(!l.length){$('list').innerHTML=ready&&!err?`<div class="empty"><h2>${rows.length?'Nobody here':'Start your list'}</h2><p>${rows.length?'No patients match this view.':'Add your first patient with the button above.'}</p></div>`:'';return}
+ $('list').innerHTML=l.map(r=>{const p=digits(r.phone),a=digits(r.alt),x=last(r),k=streak(r),id=esc(r.id),im='',caller=CF.team.find(t=>t.id===r.assign)?.name;
+ return `<article class="${im?'':'np'}">${im?`<a href="${im}" target="_blank" rel="noopener"><img src="${im}" alt="Photograph of ${esc(r.name)}" loading="lazy"></a>`:''}<div class="body"><h3><i class="dot" style="background:${stat(r)[2]}"></i>${esc(r.name)}</h3>
+ <p><span class="stage">${stat(r)[1]}</span>${[[r.age,r.sex].filter(Boolean).join(', '),r.place,r.camp,r.by,caller&&'Caller: '+caller].filter(Boolean).map(v=>' · '+esc(v)).join('')}</p>
+ ${r.booked==='yes'||r.opd==='yes'||r.surgery==='yes'?`<p>${[r.booked==='yes'&&'Appointment '+(show(r.appt)||'booked'),r.opd==='yes'&&'Came to OPD',r.surgery==='yes'&&'Surgery done'].filter(Boolean).map(esc).join(' · ')}</p>`:''}
+ ${r.provider?`<p>${esc(r.provider)}</p>`:''}${r.comment?`<p>Patient: ${esc(r.comment)}</p>`:''}
+ ${x?`<p>Last call ${logLine(x)}</p>`:''}
+ ${k>=3?`<p class="warn">${k} calls in a row without a talk. ${a&&a!==p?'Try the alternate number, or a different caller.':'Try a different caller or time, and look for a family number.'}</p>`:''}</div>
+ <div class="due ${due(r)?'late':''}">${esc(why(r))}</div>
+ <div class="acts"><button class="go" data-l="${id}">Log call</button>${p?`<a href="tel:+91${p}">Call ${p}</a>`:''}${a&&a!==p?`<a href="tel:+91${a}">Call other ${a}</a>`:''}${p?`<a href="https://wa.me/91${p}" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+91${p}">SMS</a>`:''}${r.place?`<a href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(r.place))}" target="_blank" rel="noopener">Map</a>`:''}${r.opd==='yes'?'':`<button data-c="${id}">Came to OPD</button>`}${r.photo?`<button data-ph="${esc(r.photo)}">Photo</button>`:''}<button data-e="${id}">Edit</button></div></article>`}).join('');
+}
+const write=async(fn,ok)=>{if(!db){say('Not connected yet, so nothing was saved.');return false}try{await fn();if(ok)say(ok);return true}catch(e){say('Could not save. Check the connection and try again.');return false}};
+const find=id=>rows.find(r=>r.id===id),nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+// Which questions are visible, same rules as the AppSheet form
+function rules(){const v={next:Y.need==='yes',nextT:Y.need==='yes'};v.done=v.next&&!!$('p-next').value;v.doneC=v.further=v.done&&Y.done==='yes';v.newD=v.further&&Y.further==='yes';v.appt=Y.booked==='yes';
+ for(const k in v)$('w-'+k).hidden=!v[k];document.querySelectorAll('[data-yn]').forEach(d=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Y[d.dataset.yn]===b.dataset.v)));return v}
+function open(id){cur=id||null;mode='p';blob=null;const r=id?find(id)||{}:{};Y={};YN.forEach(k=>Y[k]=/^(yes|no)$/.test(r[k])?r[k]:'');Y.done=Y.further='';
+ $('ft').textContent=id?'Edit patient':'Add patient';F.forEach(k=>$('p-'+k).value=r[k]||'');$('p-doneC').value='';$('p-newD').value=plus(1);$('p-file').value='';$('ph').textContent=r.photo?'A photograph is saved. Choose a file to replace it.':'';$('ferr').textContent='';
+ $('hist').innerHTML=log(r).length?'<h3 style="font-size:16px">Call history</h3>'+log(r).slice().reverse().map(l=>`<p>${logLine(l)}</p>`).join(''):'';
+ $('del').hidden=!id||!CF.admin;$('del').textContent='Delete';rules();if(!$('dlg').open)$('dlg').showModal()}
+$('f').onclick=e=>{const b=e.target.closest('[data-yn] button');if(b){const k=b.parentNode.dataset.yn;Y[k]=Y[k]===b.dataset.v?'':b.dataset.v;rules()}};
+$('p-next').oninput=rules;$('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=$('idlg').onclose=$('ldlg').onclose=()=>{mode=''};
+
+$('p-file').onchange=async()=>{const f=$('p-file').files[0];blob=null;if(!f)return;$('ph').textContent='Preparing the photograph…';
+ try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{$('ph').textContent='This photograph could not be opened. Try a JPG or PNG.';return}
+ const mine=blob,can=sample&&(await sample.limits().catch(()=>null))?.images;if(!can){$('ph').textContent='Photograph ready. Type the details below.';return}
+ $('ph').textContent='Reading the details from the photograph…';
+ try{const o=await sample.json('This photo may show a hospital registration slip or screen from India. Copy out only what is clearly readable. Do not guess. Reply with only JSON: {"name":"","age":"","sex":"Male|Female|Other or empty","regn":"registration date as YYYY-MM-DD or empty (dates are day/month/year)","phone":"10 digits or empty","alt":"second phone, 10 digits or empty","place":""}. Leave a field empty if it is not visible.',{images:mine});
+  if(blob!==mine||mode!=='p')return;let n=0;for(const k of['name','age','sex','regn','phone','alt','place']){const v=typeof o?.[k]==='string'||typeof o?.[k]==='number'?String(o[k]).trim():'';if(!v||$('p-'+k).value)continue;$('p-'+k).value=v;if($('p-'+k).value)n++}
+  $('ph').textContent=n?`${n} details filled from the photograph. Check each one, above all the phone number.`:'No details could be read. Type them below.'}
+ catch{if(blob===mine)$('ph').textContent='The details could not be read. Type them below.'}};
+
+$('f').onsubmit=async e=>{e.preventDefault();const v=rules(),r=cur?find(cur):null,o={};if(cur&&!r)return say('This patient was removed from the list.');
+ F.forEach(k=>o[k]=$('p-'+k).value.trim());['need','booked','opd','surgery'].forEach(k=>o[k]=Y[k]);if(!v.next)o.next=o.nextT='';if(!v.appt)o.appt='';
+ if(v.further){if(!Y.further){$('ferr').textContent='Choose Yes or No for "Needs further follow-up?"';return}if(v.newD&&!$('p-newD').value){$('ferr').textContent='Choose the new follow-up date.';return}
+  o.log=[...log(r||{}),{at:now(),out:'done',text:$('p-doneC').value.trim(),by:me}];o.nextT='';if(v.newD)o.next=$('p-newD').value;else{o.next='';o.need='no'}}
+ else if(!cur)o.log=[];
+ $('save').disabled=true;let old='';if(blob){if(assets)try{o.photo=(await assets.upload(blob)).id;old=r?.photo||''}catch{$('ferr').textContent='The photograph could not be saved. Clear the file and save again without it.';$('save').disabled=false;return}}
+ const id=cur||'p'+nid();if(await write(()=>cur?db.doc('patients/'+id).update(o):db.doc('patients/'+id).set(o),blob&&!assets?'Saved, but without the photograph.':'Saved.')){if(old)assets.delete(old).catch(()=>{});$('dlg').close()}$('save').disabled=false};
+$('del').onclick=async()=>{if($('del').textContent==='Delete'){$('del').textContent='Tap again to delete for good';return}const ph=find(cur)?.photo;if(await write(()=>db.doc('patients/'+cur).delete(),'Patient deleted.')){if(ph&&assets)assets.delete(ph).catch(()=>{});$('dlg').close()}};
+
+// Log a call and set the next reminder
+function lrules(){$('outs').innerHTML=OUT.map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${O===o[0]}">${o[1]}</button>`).join('');
+ const ap=$('l-appt').value;$('w-lappt').hidden=O!=='come';$('whens').innerHTML=WH.filter(w=>w[0]!=='visit'||O==='come').map(w=>`<button type="button" data-w="${w[0]}" aria-pressed="${W===w[0]}">${w[1]}</button>`).join('');
+ const b=plus(-1,ap||plus(2));if(W==='visit'){$('l-date').value=b>plus(0)?b:plus(1);$('l-time').value=''}$('w-ld').hidden=$('w-lt').hidden=!W||W==='stop'}
+function pick(w){W=w;const d=new Date();let day='',t='';if(w==='2h'){d.setHours(d.getHours()+2);if(d.getHours()>=20||d.getHours()<9){day=new Date().getHours()<7?plus(0):plus(1);t='10:00'}else{day=iso(d);t=hm(d)}}else if(w==='eve'){day=new Date().getHours()<18?plus(0):plus(1);t='18:00'}else if(/^d\d/.test(w))day=plus(+w.slice(1));else if(w==='date')day=$('l-date').value||plus(1);if(w!=='visit'&&w!=='stop'){$('l-date').value=day;$('l-time').value=t}lrules()}
+function lng(){$('langs').innerHTML=Object.keys(SAY).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===lang}">${SAY[k][0]}</button>`).join('');$('say1').textContent=SAY[lang][1];$('say2').textContent=SAY[lang][2];$('say1').lang=$('say2').lang=lang;
+ const p=digits(find(cur)?.phone);$('wam').hidden=!p;if(p)$('wam').href='https://wa.me/91'+p+'?text='+encodeURIComponent(SAY[lang][3])}
+function openLog(id){const r=find(id);if(!r)return;cur=id;mode='l';O=W='';$('lt').textContent=r.name||'Log call';$('l-status').value=stat(r)[0];$('l-note').value='';$('l-appt').value=r.appt||'';$('l-date').value=$('l-time').value='';$('lerr').textContent='';
+ const n=log(r).length;$('ltip').textContent=n?`${n} ${n===1?'call':'calls'} logged so far.`:'First call for this patient.';lrules();lng();if(!$('ldlg').open)$('ldlg').showModal()}
+$('outs').onclick=e=>{const k=e.target.dataset.o;if(!k)return;O=k;const o=OUT.find(x=>x[0]===k);if(o[3])$('l-status').value=o[3];$('lerr').textContent='';pick(o[2])};
+$('whens').onclick=e=>{if(e.target.dataset.w)pick(e.target.dataset.w)};$('l-appt').oninput=lrules;$('l-date').oninput=$('l-time').oninput=()=>{W='date';lrules()};
+$('langs').onclick=e=>{const k=e.target.dataset.k;if(k){lang=k;try{localStorage.setItem('lang',k)}catch{}lng()}};$('lcancel').onclick=()=>$('ldlg').close();
+$('lf').onsubmit=async e=>{e.preventDefault();const r=find(cur);if(!r)return say('This patient was removed from the list.');
+ if(!O){$('lerr').textContent='Choose what happened on this call.';return}if(!W){$('lerr').textContent='Choose when to call again.';return}if(W!=='stop'&&!$('l-date').value){$('lerr').textContent='Choose a date.';return}
+ const o={status:$('l-status').value,log:[...log(r),{at:now(),out:O,text:$('l-note').value.trim(),by:me}],need:W==='stop'?'no':'yes',next:W==='stop'?'':$('l-date').value,nextT:W==='stop'?'':$('l-time').value};
+ if(O==='come'&&$('l-appt').value){o.booked='yes';o.appt=$('l-appt').value}
+ $('lsave').disabled=true;if(await write(()=>db.doc('patients/'+cur).update(o),W==='stop'?'Call saved. Follow-up closed.':'Call saved. Next reminder: '+why({...r,...o})+'.'))$('ldlg').close();$('lsave').disabled=false};
+
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;grp='';$('q').value='';draw()}};
+$('key').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=grp===b.dataset.g?'':b.dataset.g;if(tab==='chat')tab='mine';$('q').value='';draw()}};
+$('q').oninput=()=>{if(tab==='chat')tab='mine';draw()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ph)CF.photo(d.ph);else if(d.e)open(d.e);else if(d.l)openLog(d.l);else if(d.c)write(()=>db.doc('patients/'+d.c).update({opd:'yes'}),'Marked as came to OPD.')};
+$('cf').onsubmit=async e=>{e.preventDefault();const t=$('c-text').value.trim();if(t&&await write(()=>db.doc('chat/m'+nid()).set({at:now(),text:t,by:me})))$('c-text').value=''};
+
+function tsv(s){const out=[[]];let c='',q=false;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c)q=true;else if(h==='\t'){out.at(-1).push(c);c=''}else if(h==='\n'){out.at(-1).push(c);c='';out.push([])}else if(h!=='\r')c+=h}out.at(-1).push(c);return out}
+const dt=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec((s||'').trim());return m&&+m[2]<13?(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
+function parse(text){const t=tsv(text),h=t[0].map(x=>x.trim().toLowerCase()),b=x=>/^(true|yes)$/i.test(x)?'yes':/^(false|no)$/i.test(x)?'no':'';if(!h.some(x=>x.startsWith('patient name')))return null;
+ const cell=(r,k)=>{const i=h.findIndex(x=>x.startsWith(k));return i<0?'':(r[i]||'').trim()};
+ return t.slice(1).filter(r=>cell(r,'patient name')).map(r=>{const g=k=>cell(r,k),fin=b(g('follow-up done'))==='yes',fur=b(g('needs further')),st=g("what is the patient's").toLowerCase(),sx=g('sex').toLowerCase();let need=b(g('needs follow up')),next=dt(g('next follow-up'));
+ if(fin&&fur==='yes'){need='yes';next=dt(g('new follow-up'))}else if(fin&&fur==='no'){need='no';next=''}
+ return{provider:g('providers comment'),name:g('patient name'),age:g('age'),sex:/^f/.test(sx)?'Female':/^ma/.test(sx)?'Male':'',regn:dt(g('regn')),phone:g('phone number'),alt:g('alternate phone'),by:g('marketing person'),camp:'',place:g('patient address'),status:ST.find(x=>x[1].toLowerCase()===st)?.[0]||'',comment:g('patient comments'),need,next:need==='yes'?next:'',nextT:'',booked:b(g('book appointment')),appt:dt(g('appointment booking')),opd:b(g('did the patient arrive')),surgery:b(g('was surgery')),remarks:g('additional remarks'),log:g('follow-up comment')?[{at:next||dt(g('timestamp')),out:'done',text:g('follow-up comment'),by:''}]:[]}})}
+$('imp').onclick=()=>{mode='i';$('i-text').value='';$('idlg').showModal()};$('icancel').onclick=()=>$('idlg').close();
+$('if').onsubmit=async e=>{e.preventDefault();if(!ready||!db)return say('The list is still loading. Try again in a moment.');const p=parse($('i-text').value);if(!p)return say('No "Patient Name" heading found. Copy the heading row too.');
+ const key=r=>digits(r.phone)+'|'+String(r.name).toLowerCase(),have=new Set(rows.map(key));let skip=0;const go=p.filter(r=>{const k=key(r);if(have.has(k)){skip++;return false}have.add(k);return true});
+ if(await write(async()=>{for(const r of go)await db.doc('patients/p'+nid()).set(r)},`${go.length} patients added, ${skip} already in the list.`))$('idlg').close()};
+
+const people=async()=>{if(!user)return;const ids=[...new Set([...chat.map(m=>m.by),...rows.flatMap(r=>log(r).map(l=>l.by))])].filter(i=>i&&!(i in names));if(!ids.length)return;try{const p=await user.profiles(ids);ids.forEach(i=>names[i]=p[i]?.name||'');draw()}catch{}};
+(async()=>{const c=window.claude,use=async n=>{try{return c?.use?await c.use(n):null}catch{return null}};const slow=setTimeout(()=>{if(!ready){err='Still not loaded. Check your internet connection.';draw()}},10000);
+ use('assets').then(a=>assets=a);use('sample').then(a=>sample=a);use('user').then(async u=>{user=u;try{me=await u?.id()||''}catch{}people();draw()});
+ use('downloads').then(d=>{if(!d)return;$('csv').hidden=false;$('csv').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},K=[...F.slice(0,13),'need',...F.slice(13,15),'booked','appt','opd','surgery','remarks'];
+  try{await d.save({filename:'camp-patients.csv',data:'\ufeff'+[[...K,'calls'].join(','),...rows.map(r=>[...K.map(k=>q(k==='status'?stat(r)[1]:r[k])),q(log(r).map(l=>l.at+' '+outL(l.out)+' '+(l.text||'')).join(' | '))].join(','))].join('\n')})}catch{say('Export was cancelled.')}}});
+ db=await use('db');if(!db){clearTimeout(slow);err='The patient list is not available in this view. ';draw();return}
+ db.collection('patients').onSnapshot(s=>{clearTimeout(slow);err='';if(s.docs.length||!s.metadata?.fromCache)ready=true;rows=s.docs.map(d=>({...d.data(),id:d.id}));draw();people()},()=>{clearTimeout(slow);err='You do not have access to this patient list, or the connection failed.';draw()});
+ db.collection('chat').onSnapshot(s=>{chat=s.docs.map(d=>d.data());draw();people()},()=>{})})();
+setInterval(()=>{if(!$('list').contains(document.activeElement))draw()},60000);
+const ids=[...[...F,...TR].map(k=>'p-'+k),'i-text','c-text','l-appt','l-status','l-note','l-date','l-time'],h=window.claude?.hot;
+h?.snapshot?.(()=>({tab,grp,mode,cur,Y,O,W,q:$('q').value,v:Object.fromEntries(ids.map(i=>[i,$(i).value]))}));
+const start=d=>{if(d?.tab){tab=T[d.tab]?d.tab:'due';grp=d.grp||'';$('q').value=d.q||'';if(d.mode==='p')open(d.cur);if(d.mode==='l'){cur=d.cur;mode='l';$('ldlg').showModal()}if(d.mode==='i'){mode='i';$('idlg').showModal()}for(const i in d.v||{})if($(i)&&(d.mode||i==='c-text'))$(i).value=d.v[i];if(d.mode==='p'){Y=d.Y||{};rules()}if(d.mode==='l'){O=d.O;W=d.W==='visit'?'date':d.W;lrules();lng()}}draw()};
+draw();h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>

@@ -1,0 +1,11 @@
+/* OneSignal push shares this service worker, as in FlapShots and OralWatch */
+try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');}catch(e){}
+/* Only the empty app shell is kept offline. Patient data is never cached. */
+const V='camp-v1',CORE=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('camp-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;
+  e.respondWith(fetch(r).then(s=>{if(s.ok){const c=s.clone();caches.open(V).then(x=>x.put(r.mode==='navigate'?'index.html':r,c));}return s;}).catch(()=>caches.match(r.mode==='navigate'?'index.html':r)));});
+/* App-icon badge: the number of patients to call, sent with each push */
+self.addEventListener('push',e=>{let m;try{m=/"due_n"\s*:\s*"?(\d+)/.exec(e.data?e.data.text():'');}catch(x){}
+  if(m&&'setAppBadge' in self.navigator)e.waitUntil((+m[1]?self.navigator.setAppBadge(+m[1]):self.navigator.clearAppBadge()).catch(()=>{}));});
