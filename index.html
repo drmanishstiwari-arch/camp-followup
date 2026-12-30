@@ -133,6 +133,7 @@ article p{font-size:16px;color:var(--mut);margin-top:5px;line-height:1.35}.stage
 .acts{gap:10px;margin-top:14px}.main2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.main2 a,.main2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;text-align:center;text-decoration:none;margin-top:0;font-size:19px}.main2 small{font-size:14px;font-weight:600;opacity:.95}.main2>:only-child{grid-column:1/-1}
 article .acts a,article .acts button{flex:1 1 auto;justify-content:center;padding-inline:12px;font-size:16px;min-height:46px}
 details.more{margin-top:10px}details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ink)}details.more .acts{margin-top:4px}
+article button.del{color:#a30f34}article button.del[data-sure]{background:#d62650;color:#fff;box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #94112e;flex-basis:100%}article button.ed{min-height:44px;font-size:15px;padding:2px 14px;margin-top:6px}
 article .warn{color:#a30f34}
 .empty{background:#fff;border-radius:22px;padding:26px 20px;box-shadow:0 6px 0 #a9c98d}.empty h2{font-size:24px}
 #chat{padding-top:4px}#chat p{background:#fff;border:0;border-radius:18px;padding:10px 14px;margin-top:12px;box-shadow:0 4px 0 #a9c98d}#cf input{border:0;border-radius:16px;min-height:52px;padding:0 14px;box-shadow:inset 0 3px 5px #14304f2b,inset 0 0 0 1px #14304f2e;background:#fff}
@@ -182,9 +183,10 @@ body.chatting #key,body.chatting #sum{display:none}body.chatting #chat{padding-t
 <label class="full">Patient's current status for the upcoming visit<select id="l-status"></select></label>
 <label class="full">Patient comments or feedback<textarea id="l-note" rows="2"></textarea></label>
 <fieldset class="full"><legend>Next follow-up</legend><div class="chips" id="whens"></div></fieldset>
-<label id="w-ld">Date<input id="l-date" type="date"></label><label id="w-lt">Time (optional)<input id="l-time" type="time"></label>
+<label id="w-ld">Next call date<input id="l-date" type="date"></label><label id="w-lt">Next call time (optional)<input id="l-time" type="time"></label>
 <fieldset class="full"><legend>Book appointment?</legend><div class="yn" data-yn="booked"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
-<label class="full" id="w-lappt">Which day will the patient come?<input id="l-appt" type="date"></label>
+<fieldset class="full" id="w-lhosp"><legend>Which hospital?</legend><div class="chips" id="hosps"></div><label id="w-lho" style="margin-top:8px;display:block">Hospital name<input id="l-hosp" autocomplete="off"></label></fieldset>
+<label id="w-lappt">Appointment date<input id="l-appt" type="date"></label><label id="w-lapptT">Appointment time<input id="l-apptT" type="time"></label>
 <fieldset class="full"><legend>Did the patient arrive at OPD?</legend><div class="yn" data-yn="opd"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
 <fieldset class="full"><legend>Was surgery performed?</legend><div class="yn" data-yn="surgery"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></fieldset>
 <label class="full">Additional remarks or notes<textarea id="l-remarks" rows="2"></textarea></label>
@@ -227,7 +229,7 @@ const keep=()=>box.then(d=>{if(!d)return;const s=d.transaction('k','readwrite').
 const kept=()=>box.then(d=>d?new Promise(r=>{const q=d.transaction('k').objectStore('k').get('q');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}):null).catch(()=>null);
 const joinLog=(a,b)=>{const k=l=>[l.at,l.out,l.text].join('|'),h=new Set((a||[]).map(k));return[...(a||[]),...(b||[]).filter(l=>!h.has(k(l)))].sort((x,y)=>x.at<y.at?-1:x.at>y.at?1:0)};
 function apply(s,o){let {patients:p,chat:c}=s;if(o.a==='remove')p=p.filter(x=>x.id!==o.id);else if(o.a==='chat'){if(!c.some(x=>x.id===o.id))c=[...c,{id:o.id,at:o.at,by:s.me.id,text:o.text}]}
- else{const i=p.findIndex(x=>x.id===o.id);if(i<0&&!o.create)return s;const b=i<0?{id:o.id,log:[]}:p[i],n={...b,...o.v,id:o.id,log:joinLog(b.log,o.v.log)};p=i<0?[...p,n]:p.map((x,j)=>j===i?n:x)}return{...s,patients:p,chat:c}}
+ else{const i=p.findIndex(x=>x.id===o.id);if(i<0&&!o.create)return s;const b=i<0?{id:o.id,log:[]}:p[i],n={...b,...o.v,id:o.id,log:joinLog((b.log||[]).filter(l=>[l.at,l.out,l.text].join('|')!==o.v.fix),o.v.log)};delete n.fix;p=i<0?[...p,n]:p.map((x,j)=>j===i?n:x)}return{...s,patients:p,chat:c}}
 const emit=()=>{if(!st)return;const v=Q.reduce(apply,st);for(const k in subs)subs[k]({metadata:{fromCache:false},docs:v[k].map(({id,...v})=>({id,data:()=>v}))})};
 const strip=()=>{const n=Q.length,w=n===1?'1 entry':n+' entries';$('sync').hidden=!n;$('sync').style.display=n?'flex':'';$('sync-t').textContent=!n?'':fails?`${w} not sent yet. Kept safely on this phone, will retry.`:`Sending ${w}…`;$('sync-b').hidden=!fails};
 async function pump(){if(running||!Q.length||!code||!st)return;running=true;clearTimeout(timer);strip();
@@ -242,7 +244,8 @@ async function load(){if(!code)return;const n=busy,j=await api('list');if(n!==bu
  if(first){const k=await kept();if(quid&&quid!==j.me.id)Q=[];if(k&&!Q.length&&k.uid===j.me.id)Q=k.Q;quid=j.me.id;if(k&&!Q.length)keep()}
  const raw=JSON.stringify([j.patients,j.chat,j.team]);CF.admin=j.me.admin;CF.team=j.team;if(first||raw!==seen){seen=raw;team();if(first){go();push()}emit()}strip();pump();if(add){const t=add;add='';CF.add?.(t)}}
 const pics={},stamp=()=>new Date(Date.now()+198e5).toISOString().slice(0,16);
-const save=(id,v,create)=>{const o={a:'save',id,v:{...v},create};if(pics[v.photo]){o.pic=pics[v.photo];delete pics[v.photo];delete o.v.photo}return send(o)};
+// Only new log entries are sent, so a phone with an older list can never bring back a corrected entry
+const save=(id,v,create)=>{const o={a:'save',id,v:{...v},create};if(v.log&&!create){const h=new Set((Q.reduce(apply,st).patients.find(p=>p.id===id)?.log||[]).map(l=>[l.at,l.out,l.text].join('|')));o.v.log=v.log.filter(l=>{const k=[l.at,l.out,l.text].join('|');return k===v.fix||!h.has(k)})}if(pics[v.photo]){o.pic=pics[v.photo];delete pics[v.photo];delete o.v.photo}return send(o)};
 const doc=p=>{const [k,id]=p.split('/');return k==='chat'?{set:v=>send({a:'chat',id,text:v.text,at:stamp()})}:{set:v=>save(id,v,true),update:v=>save(id,v),delete:()=>send({a:'remove',id})}};
 const b64=b=>new Promise((r,x)=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.onerror=x;f.readAsDataURL(b)});
 const caps={db:{doc,collection:k=>({onSnapshot:(f,e)=>{subs[k]=f;if(st)emit()}})},assets:{upload:async b=>{const id='up-'+Math.random().toString(36).slice(2);pics[id]=await b64(b);return{id}},delete:async()=>{}},
@@ -320,7 +323,7 @@ const at=r=>r.next?r.next+'T'+(r.nextT||'00:00'):'';
 const due=r=>r.need!=='no'&&(r.need!=='yes'||!r.next||at(r)<=now()||missed(r)||visit(r));
 const own=r=>!r.assign||r.assign===me||(CF.admin&&!CF.team.some(t=>t.id===r.assign));
 const inTab={mine:r=>due(r)&&own(r),due,next:r=>r.need==='yes'&&!due(r),notcome:r=>r.opd!=='yes',appt:r=>r.booked==='yes'&&r.opd!=='yes',came:r=>r.opd==='yes',surgery:r=>r.surgery==='yes',done:r=>r.need==='no',all:()=>true,chat:()=>false};
-const why=r=>r.need==='no'?'Follow-up closed':missed(r)?'Visit day passed, '+show(r.appt):visit(r)?'Remind about visit, '+show(r.appt):r.need!=='yes'?(log(r).length?'Follow-up not decided':'New, first call needed'):!r.next?'No date set':r.next<plus(0)?'Overdue, '+show(r.next):(r.next===plus(0)?'Today':show(r.next))+(r.nextT?', '+tm(r.nextT):'');
+const why=r=>r.need==='no'?'Follow-up closed':missed(r)?'Visit day passed, '+show(r.appt):visit(r)?'Remind about visit, '+show(r.appt)+(r.apptT?', '+tm(r.apptT):'')+(r.hosp?', '+r.hosp:''):r.need!=='yes'?(log(r).length?'Follow-up not decided':'New, first call needed'):!r.next?'No date set':r.next<plus(0)?'Overdue, '+show(r.next):(r.next===plus(0)?'Today':show(r.next))+(r.nextT?', '+tm(r.nextT):'');
 const digits=s=>String(s||'').replace(/\D/g,'').slice(-10),outL=k=>OUT.find(o=>o[0]===k)?.[1]||'Follow-up done';
 const logLine=l=>`${esc(show(l.at))} ${esc(tm(String(l.at||'').slice(11,16)))}: ${esc(outL(l.out))}${l.text?'. '+esc(l.text):''}${l.by&&names[l.by]?' ('+esc(names[l.by])+')':''}`;
 let mt;const say=CF.say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4500)};
@@ -343,13 +346,13 @@ function draw(){
  $('list').innerHTML=l.map(r=>{const p=digits(r.phone),a=digits(r.alt),x=last(r),k=streak(r),id=esc(r.id),im='',caller=CF.team.find(t=>t.id===r.assign)?.name;
  return `<article data-s="${stat(r)[0]}" class="${im?'':'np'}">${im?`<a href="${im}" target="_blank" rel="noopener"><img src="${im}" alt="Photograph of ${esc(r.name)}" loading="lazy"></a>`:''}<div class="body"><h3><i class="dot"></i>${esc(r.name)}</h3>
  <p><span class="stage">${stat(r)[1]}</span>${[[r.age,r.sex].filter(Boolean).join(', '),r.place,r.camp,r.by,caller&&'Caller: '+caller].filter(Boolean).map(v=>', '+esc(v)).join('')}</p>
- ${r.booked==='yes'||r.opd==='yes'||r.surgery==='yes'?`<p>${[r.booked==='yes'&&'Appointment '+(show(r.appt)||'booked'),r.opd==='yes'&&'Came to OPD',r.surgery==='yes'&&'Surgery done'].filter(Boolean).map(esc).join(', ')}</p>`:''}
+ ${r.booked==='yes'||r.opd==='yes'||r.surgery==='yes'?`<p>${[r.booked==='yes'&&'Appointment '+(show(r.appt)||'booked')+(r.apptT?', '+tm(r.apptT):'')+(r.hosp?', '+r.hosp:''),r.opd==='yes'&&'Came to OPD',r.surgery==='yes'&&'Surgery done'].filter(Boolean).map(esc).join(', ')}</p>`:''}
  ${r.provider?`<p>${esc(r.provider)}</p>`:''}${r.comment&&r.comment!==x?.text?`<p>Patient: ${esc(r.comment)}</p>`:''}${r.remarks?`<p>Remarks: ${esc(r.remarks)}</p>`:''}
- ${x?`<p>Last entry ${logLine(x)}</p>`:''}
+ ${x?`<p>Last entry ${logLine(x)}</p>${x.by===me||CF.admin?`<button class="ed" data-z="${id}">Edit last entry</button>`:''}`:''}
  ${k>=3?`<p class="warn">${k} calls in a row without a talk. ${a&&a!==p?'Try the alternate number, or a different caller.':'Try a different caller or time, and look for a family number.'}</p>`:''}</div>
  <div class="due ${due(r)?'late':''}">${esc(why(r))}</div>
  <div class="main2">${p?`<a class="call" href="tel:+91${p}">Call<small>${p}</small></a>`:''}<button class="go" data-l="${id}">Log<small>call or visit</small></button></div>
- <div class="acts">${a&&a!==p?`<a href="tel:+91${a}">Other number ${a}</a>`:''}${p?`<a href="https://wa.me/91${p}" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+91${p}">SMS</a>`:''}${r.place?`<a href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(r.place))}" target="_blank" rel="noopener">Map</a>`:''}</div>
+ <div class="acts">${a&&a!==p?`<a href="tel:+91${a}">Other number ${a}</a>`:''}${p?`<a href="https://wa.me/91${p}" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+91${p}">SMS</a>`:''}${r.place?`<a href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(r.place))}" target="_blank" rel="noopener">Map</a>`:''}${CF.admin?`<button class="del" data-x="${id}" aria-label="Delete ${esc(r.name)}">Delete</button>`:''}</div>
  <details class="more"><summary>More options</summary><div class="acts">${r.opd==='yes'?'':`<button data-c="${id}">Came to OPD</button>`}${r.photo?`<button data-ph="${esc(r.photo)}">Photo</button>`:''}<button data-e="${id}">Edit</button></div></details></article>`}).join('');
 }
 const write=async(fn,ok)=>{if(!db){say('Not connected yet, so nothing was saved.');return false}try{await fn();if(ok)say(ok);return true}catch(e){say('Could not save. Check the connection and try again.');return false}};
@@ -364,7 +367,7 @@ function fromText(t){const g=r=>(new RegExp('^[\\s*#-]*(?:'+r+')[\\s*]*[:=-][\\s
 const paste=t=>{const n=fillIn(fromText(t));$('ph').textContent=n?`${n} ${n===1?'detail':'details'} filled (shaded boxes). Check them before saving.`:'No name or phone number found in what was copied.';$('w-pt').hidden=!!n};
 $('p-paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}if(t.trim())paste(t);else{$('w-pt').hidden=false;$('p-pt').focus()}};$('p-pt').oninput=()=>paste($('p-pt').value);
 CF.add=t=>{open();paste(t)};
-function open(id){auto={};unshade();CF.warm();$('w-cl').hidden=!CF.admin;$('w-strip').hidden=true;$('w-pt').hidden=true;$('p-pt').value='';cur=id||null;mode='p';blob=null;const r=id?find(id)||{}:{};
+function open(id){auto={};unshade();CF.warm();$('w-cl').hidden=!CF.admin;$('w-strip').hidden=true;$('w-pt').hidden=true;$('p-pt').value='';cur=id||null;mode='p';blob=null;const r=id?find(id)||{}:{};B=r;
  $('ft').textContent=id?'Edit patient':'Add patient';F.forEach(k=>$('p-'+k).value=r[k]||'');if(!id){$('p-camp').value='West Bengal';$('p-assign').value=CF.team.find(t=>/^saikat\b/i.test(t.name.trim()))?.id||''}$('w-place').hidden=!id;$('p-file').value='';$('ph').textContent=r.photo?'A photograph is saved. Choose a file to replace it.':'';$('ferr').textContent='';
  $('del').hidden=!id||!CF.admin;$('del').textContent='Delete';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 $('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=$('idlg').onclose=$('ldlg').onclose=()=>{mode=''};
@@ -380,33 +383,38 @@ $('p-file').onchange=async()=>{const f=$('p-file').files[0];blob=null;if(!f)retu
 $('f').onsubmit=async e=>{e.preventDefault();const r=cur?find(cur):null,o={};if(cur&&!r)return say('This patient was removed from the list.');
  F.forEach(k=>o[k]=$('p-'+k).value.trim());if(!cur)o.log=[];
  $('save').disabled=true;let old='';if(blob){if(assets)try{o.photo=(await assets.upload(blob)).id;old=r?.photo||''}catch{$('ferr').textContent='The photograph could not be saved. Clear the file and save again without it.';$('save').disabled=false;return}}
- const id=cur||'p'+nid();if(await write(()=>cur?db.doc('patients/'+id).update(o):db.doc('patients/'+id).set(o),blob&&!assets?'Saved, but without the photograph.':'Saved.')){if(old)assets.delete(old).catch(()=>{});$('dlg').close()}$('save').disabled=false};
+ const id=cur||'p'+nid();if(await write(()=>cur?db.doc('patients/'+id).update(changed(o)):db.doc('patients/'+id).set(o),blob&&!assets?'Saved, but without the photograph.':'Saved.')){if(old)assets.delete(old).catch(()=>{});$('dlg').close()}$('save').disabled=false};
 $('del').onclick=async()=>{if($('del').textContent==='Delete'){$('del').textContent='Tap again to delete for good';return}const ph=find(cur)?.photo;if(await write(()=>db.doc('patients/'+cur).delete(),'Patient deleted.')){if(ph&&assets)assets.delete(ph).catch(()=>{});$('dlg').close()}};
 
 // Log a call or visit and set the next reminder. The appointment date opens only when an appointment is booked.
+const HO=['Charnock Hospital','Desun Hospital'];
 function lrules(){$('outs').innerHTML=OUT.map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${O===o[0]}">${o[1]}</button>`).join('');
- const bk=Y.booked==='yes',ap=bk?$('l-appt').value:'';$('w-lappt').hidden=!bk;$('lf').querySelectorAll('[data-yn] button').forEach(b=>b.setAttribute('aria-pressed',Y[b.parentNode.dataset.yn]===b.dataset.v));
+ const bk=Y.booked==='yes',ap=bk?$('l-appt').value:'';$('w-lappt').hidden=$('w-lapptT').hidden=$('w-lhosp').hidden=!bk;$('w-lho').style.display=Y.hosp==='other'?'block':'none';$('hosps').innerHTML=[...HO,'other'].map(h=>`<button type="button" data-h="${h}" aria-pressed="${Y.hosp===h}">${h==='other'?'Other hospital':h}</button>`).join('');$('lf').querySelectorAll('[data-yn] button').forEach(b=>b.setAttribute('aria-pressed',Y[b.parentNode.dataset.yn]===b.dataset.v));
  $('whens').innerHTML=WH.filter(w=>w[0]!=='visit'||(bk&&Y.opd!=='yes')).map(w=>`<button type="button" data-w="${w[0]}" aria-pressed="${W===w[0]}">${w[1]}</button>`).join('');
  const b=plus(-1,ap||plus(2));if(W==='visit'){$('l-date').value=b>plus(0)?b:plus(1);$('l-time').value=''}$('w-ld').hidden=$('w-lt').hidden=!W||W==='stop'}
 function pick(w){W=w;const d=new Date();let day='',t='';if(w==='2h'){d.setHours(d.getHours()+2);if(d.getHours()>=20||d.getHours()<9){day=new Date().getHours()<7?plus(0):plus(1);t='10:00'}else{day=iso(d);t=hm(d)}}else if(w==='eve'){day=new Date().getHours()<18?plus(0):plus(1);t='18:00'}else if(/^d\d/.test(w))day=plus(+w.slice(1));else if(w==='date')day=$('l-date').value||plus(1);if(w!=='visit'&&w!=='stop'){$('l-date').value=day;$('l-time').value=t}lrules()}
 function lng(){$('langs').innerHTML=Object.keys(SAY).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===lang}">${SAY[k][0]}</button>`).join('');$('say1').textContent=SAY[lang][1];$('say2').textContent=SAY[lang][2];$('say1').lang=$('say2').lang=lang;
  const p=digits(find(cur)?.phone);$('wam').hidden=!p;if(p)$('wam').href='https://wa.me/91'+p+'?text='+encodeURIComponent(SAY[lang][3])}
-function openLog(id){const r=find(id);if(!r)return;cur=id;mode='l';O=W='';Y={};YN.forEach(k=>Y[k]=/^(yes|no)$/.test(r[k])?r[k]:'');$('lt').textContent=r.name||'Log call or visit';$('l-status').value=stat(r)[0];$('l-note').value='';$('l-remarks').value=r.remarks||'';$('l-place').value=r.place||'';$('l-appt').value=r.appt||'';$('l-date').value=$('l-time').value='';$('lerr').textContent='';
+// Send only what this person changed, so an older copy on one phone never undoes someone else's update
+let B={};const changed=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>/^(log|fix|status|need|next|nextT|photo)$/.test(k)||String(B[k]??'')!==String(v??'')));
+let Z=null;const lkey=l=>[l.at,l.out,l.text].join('|');
+function openLog(id,edit){const r=find(id);if(!r)return;B=r;Z=edit&&last(r)||null;cur=id;mode='l';O=W='';Y={};YN.forEach(k=>Y[k]=/^(yes|no)$/.test(r[k])?r[k]:'');$('lt').textContent=r.name||'Log call or visit';$('l-status').value=stat(r)[0];$('l-note').value='';$('l-remarks').value=r.remarks||'';$('l-place').value=r.place||'';$('l-appt').value=r.appt||'';$('l-apptT').value=r.apptT||'';Y.hosp=HO.includes(r.hosp)?r.hosp:r.hosp?'other':'';$('l-hosp').value=Y.hosp==='other'?r.hosp:'';$('l-date').value=$('l-time').value='';$('lerr').textContent='';
  $('hist').innerHTML=log(r).length?'<h3 style="font-size:16px">History</h3>'+log(r).slice().reverse().map(l=>`<p>${logLine(l)}</p>`).join(''):'';
- const n=log(r).length;$('ltip').textContent=n?`${n} ${n===1?'entry':'entries'} logged so far.`:'First entry for this patient.';lrules();lng();if(!$('ldlg').open)$('ldlg').showModal();$('ldlg').scrollTop=0}
+ if(Z){O=Z.out;$('l-note').value=Z.text||'';W=r.need==='no'?'stop':r.next?'date':'';$('l-date').value=r.next||'';$('l-time').value=r.nextT||''}
+ const n=log(r).length;$('ltip').textContent=Z?'Editing the last entry. Its date and time stay the same.':n?`${n} ${n===1?'entry':'entries'} logged so far.`:'First entry for this patient.';lrules();lng();if(!$('ldlg').open)$('ldlg').showModal();$('ldlg').scrollTop=0}
 $('outs').onclick=e=>{const k=e.target.dataset.o;if(!k)return;O=k;const o=OUT.find(x=>x[0]===k);if(o[3])$('l-status').value=o[3];if(k==='come')Y.booked='yes';if(k==='visited')Y.opd='yes';$('lerr').textContent='';pick(o[2])};
 $('lf').addEventListener('click',e=>{const b=e.target.closest('[data-yn] button');if(!b)return;const k=b.parentNode.dataset.yn;Y[k]=Y[k]===b.dataset.v?'':b.dataset.v;if(W==='visit'&&(Y.booked!=='yes'||Y.opd==='yes'))W='date';lrules()});
-$('whens').onclick=e=>{if(e.target.dataset.w)pick(e.target.dataset.w)};$('l-appt').oninput=lrules;$('l-date').oninput=$('l-time').oninput=()=>{W='date';lrules()};
+$('hosps').onclick=e=>{const h=e.target.dataset.h;if(!h)return;Y.hosp=Y.hosp===h?'':h;lrules();if(Y.hosp==='other')$('l-hosp').focus()};$('whens').onclick=e=>{if(e.target.dataset.w)pick(e.target.dataset.w)};$('l-appt').oninput=lrules;$('l-date').oninput=$('l-time').oninput=()=>{W='date';lrules()};
 $('langs').onclick=e=>{const k=e.target.dataset.k;if(k){lang=k;try{localStorage.setItem('lang',k)}catch{}lng()}};$('lcancel').onclick=()=>$('ldlg').close();
 $('lf').onsubmit=async e=>{e.preventDefault();const r=find(cur);if(!r)return say('This patient was removed from the list.');
- if(!O){$('lerr').textContent='Choose what happened.';return}if(!W){$('lerr').textContent='Choose the next follow-up.';return}if(W!=='stop'&&!$('l-date').value){$('lerr').textContent='Choose a date.';return}
- const o={status:$('l-status').value,log:[...log(r),{at:now(),out:O,text:$('l-note').value.trim(),by:me}],comment:$('l-note').value.trim()||r.comment||'',remarks:$('l-remarks').value.trim(),place:$('l-place').value.trim(),booked:Y.booked,appt:Y.booked==='yes'?$('l-appt').value:'',opd:Y.opd,surgery:Y.surgery,need:W==='stop'?'no':'yes',next:W==='stop'?'':$('l-date').value,nextT:W==='stop'?'':$('l-time').value};
- $('lsave').disabled=true;if(await write(()=>db.doc('patients/'+cur).update(o),W==='stop'?'Saved. Follow-up closed.':'Saved. Next reminder: '+why({...r,...o})+'.'))$('ldlg').close();$('lsave').disabled=false};
+ if(!O){$('lerr').textContent='Choose what happened.';return}if(!W){$('lerr').textContent='Choose the next follow-up.';return}if(W!=='stop'&&!$('l-date').value){$('lerr').textContent='Choose a date.';return}if(Y.booked==='yes'&&Y.hosp==='other'&&!$('l-hosp').value.trim()){$('lerr').textContent='Type the hospital name.';$('l-hosp').focus();return}
+ const o={status:$('l-status').value,...(Z?{fix:lkey(Z)}:{}),log:[...log(r).filter(l=>!Z||lkey(l)!==lkey(Z)),{at:Z?Z.at:now(),out:O,text:$('l-note').value.trim().slice(0,500),by:Z?Z.by:me}],comment:$('l-note').value.trim()||(Z&&r.comment===Z.text?'':r.comment)||'',remarks:$('l-remarks').value.trim(),place:$('l-place').value.trim(),booked:Y.booked,appt:Y.booked==='yes'?$('l-appt').value:'',apptT:Y.booked==='yes'?$('l-apptT').value:'',hosp:Y.booked!=='yes'?'':Y.hosp==='other'?$('l-hosp').value.trim():Y.hosp||'',opd:Y.opd,surgery:Y.surgery,need:W==='stop'?'no':'yes',next:W==='stop'?'':$('l-date').value,nextT:W==='stop'?'':$('l-time').value};
+ $('lsave').disabled=true;if(await write(()=>db.doc('patients/'+cur).update(changed(o)),W==='stop'?'Saved. Follow-up closed.':'Saved. Next reminder: '+why({...r,...o})+'.'))$('ldlg').close();$('lsave').disabled=false};
 
 $('dock').onclick=$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;grp='';$('q').value='';draw();if(e.currentTarget===$('dock'))scrollTo({top:tab==='chat'?0:$('tools').offsetTop-8,behavior:'smooth'})}};
 $('key').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){tab=tab===b.dataset.k&&!grp?'due':b.dataset.k;grp=''}else{grp=grp===b.dataset.g?'':b.dataset.g;if(tab==='chat')tab='mine'}$('q').value='';draw();scrollTo({top:$('tools').offsetTop-8,behavior:'smooth'})};
 $('q').oninput=()=>{if(tab==='chat')tab='mine';draw()};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ph)CF.photo(d.ph);else if(d.e)open(d.e);else if(d.l)openLog(d.l);else if(d.c)write(()=>db.doc('patients/'+d.c).update({opd:'yes'}),'Marked as came to OPD.')};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.x){if(!d.sure){d.sure=1;b.textContent='Tap again to delete for good';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='Delete'}},5000);return}const ph=find(d.x)?.photo;write(()=>db.doc('patients/'+d.x).delete(),'Patient deleted.').then(ok=>{if(ok&&ph&&assets)assets.delete(ph).catch(()=>{})})}else if(d.z)openLog(d.z,true);else if(d.ph)CF.photo(d.ph);else if(d.e)open(d.e);else if(d.l)openLog(d.l);else if(d.c)write(()=>db.doc('patients/'+d.c).update({opd:'yes'}),'Marked as came to OPD.')};
 $('cf').onsubmit=async e=>{e.preventDefault();const t=$('c-text').value.trim();if(t&&await write(()=>db.doc('chat/m'+nid()).set({at:now(),text:t,by:me})))$('c-text').value=''};
 
 function tsv(s){const out=[[]];let c='',q=false;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c)q=true;else if(h==='\t'){out.at(-1).push(c);c=''}else if(h==='\n'){out.at(-1).push(c);c='';out.push([])}else if(h!=='\r')c+=h}out.at(-1).push(c);return out}
@@ -424,13 +432,13 @@ $('if').onsubmit=async e=>{e.preventDefault();if(!ready||!db)return say('The lis
 const people=async()=>{if(!user)return;const ids=[...new Set([...chat.map(m=>m.by),...rows.flatMap(r=>log(r).map(l=>l.by))])].filter(i=>i&&!(i in names));if(!ids.length)return;try{const p=await user.profiles(ids);ids.forEach(i=>names[i]=p[i]?.name||'');draw()}catch{}};
 (async()=>{const c=window.claude,use=async n=>{try{return c?.use?await c.use(n):null}catch{return null}};const slow=setTimeout(()=>{if(!ready){err='Still not loaded. Check your internet connection.';draw()}},10000);
  use('assets').then(a=>assets=a);use('sample').then(a=>sample=a);use('user').then(async u=>{user=u;try{me=await u?.id()||''}catch{}people();draw()});
- use('downloads').then(d=>{if(!d)return;$('csv').hidden=false;$('csv').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},K=[...F,'by','status','comment','need','next','nextT','booked','appt','opd','surgery','remarks'];
+ use('downloads').then(d=>{if(!d)return;$('csv').hidden=false;$('csv').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},K=[...F,'by','status','comment','need','next','nextT','booked','appt','apptT','hosp','opd','surgery','remarks'];
   try{await d.save({filename:'camp-patients.csv',data:'\ufeff'+[[...K,'calls'].join(','),...rows.map(r=>[...K.map(k=>q(k==='status'?stat(r)[1]:r[k])),q(log(r).map(l=>l.at+' '+outL(l.out)+' '+(l.text||'')).join(' | '))].join(','))].join('\n')})}catch{say('Export was cancelled.')}}});
  db=await use('db');if(!db){clearTimeout(slow);err='The patient list is not available in this view. ';draw();return}
  db.collection('patients').onSnapshot(s=>{clearTimeout(slow);err='';if(s.docs.length||!s.metadata?.fromCache)ready=true;rows=s.docs.map(d=>({...d.data(),id:d.id}));draw();people()},()=>{clearTimeout(slow);err='You do not have access to this patient list, or the connection failed.';draw()});
  db.collection('chat').onSnapshot(s=>{chat=s.docs.map(d=>d.data());draw();people()},()=>{})})();
 setInterval(()=>{if(!$('list').contains(document.activeElement))draw()},60000);
-const ids=[...F.map(k=>'p-'+k),'i-text','c-text','l-remarks','l-place','l-appt','l-status','l-note','l-date','l-time'],h=window.claude?.hot;
+const ids=[...F.map(k=>'p-'+k),'i-text','c-text','l-remarks','l-place','l-appt','l-apptT','l-hosp','l-status','l-note','l-date','l-time'],h=window.claude?.hot;
 h?.snapshot?.(()=>({tab,grp,mode,cur,Y,O,W,q:$('q').value,v:Object.fromEntries(ids.map(i=>[i,$(i).value]))}));
 const start=d=>{if(d?.tab){tab=T[d.tab]?d.tab:'due';grp=d.grp||'';$('q').value=d.q||'';if(d.mode==='p')open(d.cur);if(d.mode==='l'){cur=d.cur;mode='l';$('ldlg').showModal()}if(d.mode==='i'){mode='i';$('idlg').showModal()}for(const i in d.v||{})if($(i)&&(d.mode||i==='c-text'))$(i).value=d.v[i];if(d.mode==='l'){Y=d.Y||{};O=d.O;W=d.W==='visit'?'date':d.W;lrules();lng()}}draw()};
 draw();h?.ready?h.ready(start):start(h?.data);
