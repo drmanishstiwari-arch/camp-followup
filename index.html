@@ -363,7 +363,7 @@ const paste=t=>{const n=fillIn(fromText(t));$('ph').textContent=n?`${n} ${n===1?
 $('p-paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}if(t.trim())paste(t);else{$('w-pt').hidden=false;$('p-pt').focus()}};$('p-pt').oninput=()=>paste($('p-pt').value);
 CF.add=t=>{open();paste(t)};
 function open(id){auto={};unshade();CF.warm();$('w-cl').hidden=!CF.admin;$('w-strip').hidden=true;$('w-pt').hidden=true;$('p-pt').value='';cur=id||null;mode='p';blob=null;const r=id?find(id)||{}:{};
- $('ft').textContent=id?'Edit patient':'Add patient';F.forEach(k=>$('p-'+k).value=r[k]||'');if(!id)$('p-camp').value='West Bengal';$('w-place').hidden=!id;$('p-file').value='';$('ph').textContent=r.photo?'A photograph is saved. Choose a file to replace it.':'';$('ferr').textContent='';
+ $('ft').textContent=id?'Edit patient':'Add patient';F.forEach(k=>$('p-'+k).value=r[k]||'');if(!id){$('p-camp').value='West Bengal';$('p-assign').value=CF.team.find(t=>/^saikat\b/i.test(t.name.trim()))?.id||''}$('w-place').hidden=!id;$('p-file').value='';$('ph').textContent=r.photo?'A photograph is saved. Choose a file to replace it.':'';$('ferr').textContent='';
  $('del').hidden=!id||!CF.admin;$('del').textContent='Delete';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 $('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=$('idlg').onclose=$('ldlg').onclose=()=>{mode=''};
 
