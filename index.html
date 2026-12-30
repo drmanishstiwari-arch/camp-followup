@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Camp patient follow-up</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b4f4a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Camp calls"><link rel="preload" as="image" href="logo.webp"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#58b2f4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Camp calls"><link rel="preload" as="image" href="logo.webp"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1716);--ink:light-dark(#10211f,#e8f2f0);--mut:light-dark(#4f6562,#9fb7b3);--line:light-dark(#d5e0de,#26403d);--soft:light-dark(#edf5f3,#132624);--head:#0b4f4a;--hot:light-dark(#b93a14,#ff8a63);--btn:light-dark(#0b4f4a,#8fdcd2);--btnink:light-dark(#fff,#06211e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,10 +24,10 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:4px;font-siz
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 </head><body>
-<style>#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 38%,#14756d,#0b4f4a 62%);color:#fff;cursor:pointer;transition:opacity .35s}
-#splash img{width:min(62vw,270px);aspect-ratio:1;filter:drop-shadow(0 22px 22px #0006)}#splash b{font-size:clamp(30px,8vw,42px);line-height:1.1;margin-top:4px}#splash p{font-size:19px;color:#cfe9e5;max-width:20em;text-wrap:balance}#splash small{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));font-size:15px;color:#cfe9e5}
+<style>#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:start center;justify-items:center;gap:2px;padding:max(8vh,40px) 24px 24px;text-align:center;background:url(scene.webp) 50% 100%/max(100%,760px) auto no-repeat,linear-gradient(#58b2f4,#c3e6ff 80%,#8fd65d 92%);color:#14304f;cursor:pointer;transition:opacity .35s}
+#splash img{width:min(62vw,270px);aspect-ratio:1;filter:drop-shadow(0 22px 22px #0006)}#splash b{font-size:clamp(30px,8vw,42px);line-height:1.1;margin-top:4px}#splash p{font-size:20px;font-weight:600;line-height:1.25;color:#14304f;max-width:20em;text-wrap:balance}#splash small{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));font-size:15px;color:#14304f}
 html.starting dialog{visibility:hidden}html.starting{overflow:hidden}</style>
 <div id="splash" role="img" aria-label="Camp follow-up. Cancer patient support, one call at a time."><img id="sp-l" alt=""><b>Camp follow-up</b><p>Cancer patient support, one call at a time</p><small>Dr. Manish Tiwari’s care team</small></div>
 <script>(()=>{const s=document.getElementById('splash'),h=document.documentElement;let seen=false,mute=false;try{seen=sessionStorage.getItem('cf-splash');sessionStorage.setItem('cf-splash','1');mute=!!localStorage.getItem('cf-mute')}catch{}if(seen)return s.remove();h.classList.add('starting');
@@ -57,7 +57,7 @@ header h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700}
 #key{align-items:start}#key [aria-pressed=true] span{color:#fff;text-decoration:underline;text-underline-offset:4px}
 #sum{margin-top:12px;color:#cfe9e5}
 </style>
-<header><div class="w"><h1 style="display:flex;align-items:center;gap:12px"><img src="still.webp" alt="" width="64" height="64" style="margin:-10px 0 -10px -8px">Camp patient follow-up</h1><p id="lead">Loading patients…</p><div id="bar" aria-hidden="true"></div><div id="key"></div><p id="sum"></p><p id="sum"></p></div></header>
+<header><div class="w"><h1 style="display:flex;align-items:center;gap:12px"><img src="still.webp" alt="" width="64" height="64" style="margin:-10px 0 -10px -8px">Camp patient follow-up</h1><p id="lead">Loading patients…</p><div id="bar" aria-hidden="true"></div></div></header>
 <style>
 #tools{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px 8px}
 #q{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
@@ -85,10 +85,11 @@ article .warn{color:var(--hot);font-weight:600}
 #msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;background:#10211f;color:#fff;padding:12px 16px;border-radius:8px}
 @media(max-width:600px){article{grid-template-columns:auto minmax(0,1fr)}article .due{grid-column:1/-1;grid-row:1;text-align:left}#key{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<div id="nudge" hidden style="background:var(--soft)"><div class="w row" style="align-items:center;padding-block:10px"><span id="nudge-t" style="flex:1 1 200px;font-weight:600"></span><button class="go" id="nudge-b"></button></div></div>
-<main class="w">
-<div id="tools"><input id="q" type="search" placeholder="Search name, phone, place" aria-label="Search patients"><button class="go" id="add">Add patient</button><button id="imp">Paste from sheet</button><button id="csv" hidden>Export CSV</button><button id="set">Settings</button></div>
+<div id="nudge" hidden><div class="w row" style="align-items:center;padding-block:10px"><span id="nudge-t" style="flex:1 1 200px;font-weight:600"></span><button class="go" id="nudge-b"></button></div></div>
+<main class="w"><div id="key"></div><p id="sum"></p>
+<div id="tools"><input id="q" type="search" placeholder="Search name, phone, place" aria-label="Search patients"></div>
 <div id="tabs"></div><div id="list"></div><div id="chat" hidden><form id="cf"><input id="c-text" aria-label="Message to the team" placeholder="Message to the team" autocomplete="off"><button class="go">Send</button></form><div id="cl"></div></div></main>
+<nav id="dock" aria-label="Main"><button data-t="mine"><img src="i-calls.webp" alt="">My calls<em></em></button><button data-t="all"><img src="i-people.webp" alt="">Patients</button><button id="add"><i><svg width="30" height="30" viewBox="0 0 30 30" stroke="#fff" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M15 4v22M4 15h22"/></svg></i>Add</button><button data-t="chat"><img src="i-chat.webp" alt="">Team chat</button><button id="set"><img src="i-gear.webp" alt="">Settings</button></nav>
 <div id="sync" role="status" hidden style="position:fixed;left:0;right:0;top:0;z-index:5;background:#f2c230;color:#231b00;padding:8px 16px;font-weight:600;align-items:center;gap:12px;justify-content:center"><span id="sync-t"></span><button id="sync-b" style="min-height:44px;background:#fff;color:#231b00" hidden>Try now</button></div>
 <div id="msg" role="status" hidden></div>
 <style>
@@ -103,9 +104,68 @@ button,a{touch-action:manipulation}button:active,.acts a:active{transform:scale(
 #hist{font-size:14px;color:var(--mut);overflow-wrap:anywhere}#hist p{padding:6px 0;border-top:1px solid var(--line)}
 @media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#14304f;--mut:#48617c;--line:#cbd9e8;--soft:#e9f3fd;--hot:#b3123a;--btn:#d62650;--btnink:#fff;--lip:#94112e;--grass:#8fd65d}
+body{background:linear-gradient(#8fd65d,#d5efbd 340px,#e6f5d8 900px) no-repeat #e6f5d8;font-family:Mukta,"Noto Sans Bengali",system-ui,sans-serif;font-size:17px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+h1,h2,h3,button,.acts a,.due,#key b,#lead,legend,summary,#splash b{font-family:"Baloo 2",Mukta,"Noto Sans Bengali",system-ui,sans-serif}
+/* raised buttons: they sit on a lip and go down when pressed */
+button,.acts a,#pickb{--f:#fff;--l:#b7c9dc;--t:#14304f;background:var(--f);color:var(--t);border:0;border-radius:16px;min-height:48px;padding:4px 18px;font-weight:700;font-size:17px;line-height:1.2;box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 var(--l),0 9px 12px #14304f2e;transition:transform .07s,box-shadow .07s;margin-bottom:5px}
+button:active,.acts a:active,#pickb:active,.yn button[aria-pressed=true],.chips button[aria-pressed=true]{transform:translateY(4px);filter:none;box-shadow:inset 0 2px 4px #0003,0 1px 0 var(--l)}
+button.go,.yn button[aria-pressed=true],.chips button[aria-pressed=true]{--f:#d62650;--l:#94112e;--t:#fff;background:var(--f);color:#fff}
+.acts a.call{--f:#12813a;--l:#0a5425;--t:#fff}
+#pickb{--f:#ffc93d;--l:#c48e00;display:flex;align-items:center;justify-content:center;min-height:62px;font-size:19px;cursor:pointer;font-family:"Baloo 2",Mukta,sans-serif;position:relative}#pickb input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}#pickb:focus-within{outline:3px solid #14304f;outline-offset:3px}
+:focus-visible{outline-color:#14304f}
+#nudge{background:#ffc93d!important;color:#14304f}#nudge .go{--f:#14304f;--l:#071a2e}
+header{background:url(scene.webp) 50% 100%/max(100%,700px) auto no-repeat,linear-gradient(#58b2f4,#c3e6ff 62%,#8fd65d 62%);color:var(--ink);padding:18px 0 0;min-height:clamp(330px,50vw,560px);display:flex;flex-direction:column}
+header .w{width:100%}header h1{font-size:19px;line-height:1.2;font-weight:700}header h1 img{width:46px;height:46px;margin:-6px 0 -6px -6px!important}
+#lead{color:var(--ink);font-size:clamp(28px,7.4vw,46px);font-weight:800;line-height:1.05;margin:10px 0 0;max-width:12em;text-wrap:balance}
+#bar{display:none}
+#key{position:relative;z-index:1;margin:-34px 0 0;gap:12px}
+#key button{--t:#fff;border:0;border-radius:18px;padding:10px 14px 8px;min-height:88px;color:var(--t);background:var(--f);display:flex;flex-direction:column;justify-content:center;text-align:left;box-shadow:inset 0 3px 0 #ffffff59,0 6px 0 var(--l),0 12px 16px #14304f33}
+#key button span{color:inherit;font-size:15px;font-weight:600;line-height:1.15}#key b{font-size:34px;font-weight:800;line-height:1}
+#key [data-g=green]{--f:#12813a;--l:#0a5425}#key [data-g=yellow]{--f:#ffc93d;--l:#c48e00;--t:#14304f}#key [data-g=red]{--f:#d62650;--l:#94112e}#key [data-g=grey]{--f:#56708c;--l:#34485f}
+#key button:active,#key [aria-pressed=true]{transform:translateY(5px);box-shadow:inset 0 3px 6px #0003,0 1px 0 var(--l)}#key [aria-pressed=true]{outline:3px solid #14304f;outline-offset:2px}#key [aria-pressed=true] span{color:inherit;text-decoration:none}
+#sum{color:#1d4420;margin:14px 0 0;font-size:16px}#sum:empty{display:none}
+#tools{padding-block:14px 10px}#q{border:0;border-radius:16px;min-height:52px;font-size:17px;box-shadow:inset 0 3px 5px #14304f2b,inset 0 0 0 1px #14304f2e}
+#tabs{border:0;gap:10px;padding:2px 16px 12px;margin-inline:-16px;scrollbar-width:none}#tabs button{border:0;border-radius:14px;padding:4px 14px;min-height:44px;color:var(--ink);background:#fff;font-size:16px;box-shadow:0 4px 0 #a9c98d}#tabs [aria-pressed=true]{background:#14304f;color:#fff;transform:translateY(3px);box-shadow:0 1px 0 #071a2e}
+#list{display:grid;gap:18px;padding-bottom:24px}@media(min-width:860px){#list{grid-template-columns:1fr 1fr;align-items:start}#list .empty{grid-column:1/-1}}
+article,article.np{--c:#56708c;display:block;background:#fff;border:0;border-radius:22px;padding:16px;box-shadow:0 6px 0 #a9c98d,0 14px 20px #14304f1f;position:relative}
+article[data-s=willing]{--c:#12813a}article[data-s=further]{--c:#ffc93d}article[data-s=notwilling],article[data-s=bad]{--c:#d62650}
+article h3{font-size:22px;font-weight:700;line-height:1.15;display:flex;gap:10px;align-items:center}
+i.dot{flex:none;width:26px;height:26px;margin:0;vertical-align:0;background:radial-gradient(circle at 34% 28%,#fff 0 9%,#fff0 34%),var(--c)!important;box-shadow:inset -3px -4px 6px #0000003b,0 2px 3px #14304f4d}
+article p{font-size:16px;color:var(--mut);margin-top:5px;line-height:1.35}.stage{font-weight:700}
+.due{display:inline-block;text-align:left;margin-top:10px;font-size:16px;font-weight:700;background:var(--soft);color:var(--ink);border-radius:10px;padding:3px 12px}.late{background:#ffe1e8;color:#a30f34}
+.acts{gap:10px;margin-top:14px}.main2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.main2 a,.main2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;text-align:center;text-decoration:none;margin-top:0;font-size:19px}.main2 small{font-size:14px;font-weight:600;opacity:.95}.main2>:only-child{grid-column:1/-1}
+article .acts a,article .acts button{flex:1 1 auto;justify-content:center;padding-inline:12px;font-size:16px;min-height:46px}
+details.more{margin-top:10px}details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ink)}details.more .acts{margin-top:4px}
+article .warn{color:#a30f34}
+.empty{background:#fff;border-radius:22px;padding:26px 20px;box-shadow:0 6px 0 #a9c98d}.empty h2{font-size:24px}
+#chat{padding-top:4px}#chat p{background:#fff;border:0;border-radius:18px;padding:10px 14px;margin-top:12px;box-shadow:0 4px 0 #a9c98d}#cf input{border:0;border-radius:16px;min-height:52px;padding:0 14px;box-shadow:inset 0 3px 5px #14304f2b,inset 0 0 0 1px #14304f2e;background:#fff}
+#dock{position:fixed;z-index:4;left:0;right:0;bottom:0;max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:#fff;border-radius:26px 26px 0 0;padding:6px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 0 #b7c9dc,0 -14px 26px #14304f2e}
+#dock button{background:none;box-shadow:none;margin:0;padding:0;border-radius:14px;min-height:62px;display:grid;justify-items:center;align-content:end;gap:0;font-size:14px;font-weight:700;color:var(--mut);position:relative}#dock button:active{transform:translateY(3px)}#dock img{width:42px;height:42px;display:block;transition:transform .15s}#dock [aria-pressed=true]{color:#b3123a}#dock [aria-pressed=true] img{transform:translateY(-5px) scale(1.14)}
+#dock #add{color:var(--ink)}#dock #add i{display:grid;place-items:center;width:66px;height:66px;margin:-38px 0 8px;border-radius:50%;background:radial-gradient(circle at 34% 24%,#ff8ba6,#d62650 46%);box-shadow:0 6px 0 #94112e,0 12px 16px #14304f4d}#dock #add:active i{transform:translateY(5px);box-shadow:0 1px 0 #94112e}
+#dock em{position:absolute;top:0;left:calc(50% + 10px);background:#b3123a;color:#fff;font-style:normal;font-size:13px;min-width:22px;padding:0 6px;border-radius:11px;line-height:22px;text-align:center}#dock em:empty{display:none}
+#msg{background:#14304f;border-radius:16px;font-weight:600;bottom:calc(112px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 5px 0 #071a2e}
+/* forms open as a sheet, with Save always in reach */
+dialog{border-radius:26px;padding:22px 20px;box-shadow:0 20px 50px #071a2e66}dialog::backdrop{background:#0b2a4a99}dialog h2{font-size:26px;line-height:1.1;font-weight:800}dialog h3{font-size:19px}
+@media(max-width:640px){dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:94dvh}}
+form{gap:16px}label,legend{font-size:16px;font-weight:600}legend{font-size:18px;font-weight:700}form input,form select,form textarea{border:0;border-radius:14px;min-height:50px;font-size:17px;background:#f1f6fc;box-shadow:inset 0 3px 4px #14304f24,inset 0 0 0 1px #14304f33}.auto{background:#fff0b8!important}
+#f .row,#lf .row{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 14px #14304f1a;z-index:2;flex-wrap:nowrap}#f .row .go,#lf .row .go{flex:1}#ldlg details{order:0}
+.chips{gap:10px}#hist p{border-top:1px solid var(--line)}#sync button{margin-bottom:0;box-shadow:0 4px 0 #a67800}
+#g-form input{font-size:16px}
+header{min-height:0;height:calc(max(100vw,440px)*.5 + 132px);background:url(scene.webp) 50% 100%/max(100%,440px) auto no-repeat,linear-gradient(#58b2f4,#c3e6ff 80%,#8fd65d 92%)}
+header .w{margin:0 auto}header h1{gap:2px!important}
+#key{margin-top:-26px}
+.main2 a,.main2 button{border-radius:16px;font-family:"Baloo 2",Mukta,sans-serif;font-weight:700;line-height:1.15;color:#fff;transition:transform .07s,box-shadow .07s}
+.main2 a.call{background:#12813a;box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #0a5425,0 9px 12px #14304f2e;margin-bottom:5px}.main2 a.call:active{transform:translateY(4px);box-shadow:inset 0 2px 4px #0003,0 1px 0 #0a5425}
+details.more summary::after{content:"";width:9px;height:9px;margin:-4px 0 0 9px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg)}details.more[open] summary::after{transform:rotate(225deg);margin-top:4px}
+body.chatting #key,body.chatting #sum{display:none}body.chatting #chat{padding-top:18px}
+@media(min-width:900px){header{height:500px;text-align:center;background:url(scene.webp) 50% 100%/100% auto no-repeat,linear-gradient(#58b2f4,#c3e6ff 80%,#8fd65d 92%)}header h1{justify-content:center}#lead{margin-inline:auto;font-size:38px;max-width:9em}#key{margin-top:-50px}#tabs{flex-wrap:wrap}}
+@media(min-width:900px){header{min-height:480px;background-size:100% auto}#key{margin-top:-60px}}
+</style>
 <dialog id="dlg"><form id="f">
 <h2 id="ft">Add patient</h2>
-<div class="full" id="w-photo"><label>Patient photograph or slip<input id="p-file" type="file" accept="image/*"></label><div class="acts" id="w-cl" style="margin-top:8px"><a href="https://claude.ai/artifact/KKmdaxAcvdo8YmY9jzxeQ6" target="_blank" rel="noopener">Hard to read? Use Claude</a><button type="button" id="p-paste">Paste from Claude</button></div><label id="w-pt" hidden style="margin-top:8px">Paste here<textarea id="p-pt" rows="3"></textarea></label><p id="ph" style="font-size:14px;color:var(--mut)" role="status"></p></div>
+<div class="full" id="w-photo"><label id="pickb">Take or choose a photo of the slip<input id="p-file" type="file" accept="image/*"></label><div class="acts" id="w-cl" style="margin-top:8px"><a href="https://claude.ai/artifact/KKmdaxAcvdo8YmY9jzxeQ6" target="_blank" rel="noopener">Hard to read? Use Claude</a><button type="button" id="p-paste">Paste from Claude</button></div><label id="w-pt" hidden style="margin-top:8px">Paste here<textarea id="p-pt" rows="3"></textarea></label><p id="ph" style="font-size:14px;color:var(--mut)" role="status"></p></div>
 <label class="full">Provider's comment<input id="p-provider" autocomplete="off"></label>
 <label>Patient name<input id="p-name" required autocomplete="off"></label>
 <label>Age<input id="p-age" autocomplete="off"></label>
@@ -146,7 +206,7 @@ button,a{touch-action:manipulation}button:active,.acts a:active{transform:scale(
 <ol id="droid" style="padding-left:22px;margin:0" hidden><li>Open the menu (three dots) in your browser. Chrome works best.</li><li style="margin-top:10px">Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li style="margin-top:10px">Open <b>Camp calls</b> from your phone and tap <b>Turn on reminders</b>.</li></ol>
 <button id="inst-close" style="margin-top:16px">Close</button></dialog>
 <dialog id="sdlg"><h2 style="margin-bottom:12px">Settings</h2><h3>Call reminders</h3><p id="n-state" role="status" style="margin:4px 0 10px"></p><div class="row"><button class="go" id="n-on" hidden>Turn on</button><button id="n-test" hidden>Send a test</button><button id="n-off" hidden>Turn off</button></div>
-<h3 style="margin-top:16px">Opening music</h3><button id="s-mus" style="margin-top:4px"></button>
+<h3 style="margin-top:16px">Patient list</h3><div class="row" style="margin-top:4px"><button id="imp">Paste from sheet</button><button id="csv" hidden>Export CSV</button></div><h3 style="margin-top:16px">Opening music</h3><button id="s-mus" style="margin-top:4px"></button>
 <button id="s-inst" style="margin-top:12px" hidden></button>
 <div id="admin" hidden style="margin-top:20px"><h3>Team</h3><p style="margin:4px 0 8px;color:var(--mut)">Each person gets a personal link. Removing them stops their access at once.</p><div id="t-list"></div><form id="t-form" style="margin-top:8px"><label class="full">Add a caller<input id="t-name" placeholder="Name" autocomplete="off"></label><div class="full"><button class="go">Create link</button></div></form><p id="t-out" role="status" style="margin-top:8px"></p><div class="acts" id="t-share" hidden><a id="t-wa" target="_blank" rel="noopener">Send on WhatsApp</a><button type="button" id="t-copy">Copy link</button></div><p id="t-last" style="margin-top:12px;font-size:14px;color:var(--mut);overflow-wrap:anywhere"></p></div>
 <button id="s-close" style="margin-top:16px">Close</button></dialog>
@@ -274,23 +334,26 @@ function draw(){
  const n=g=>rows.filter(r=>g[3].includes(stat(r)[0])).length,d=rows.filter(due).length,c=f=>rows.filter(f).length;
  $('lead').textContent=err||(!ready?'Loading patients…':!rows.length?'No patients added yet.':`${d} of ${rows.length} patients need a call now.`);
  $('bar').innerHTML=GR.filter(n).map(g=>`<i style="flex:${n(g)};background:${g[2]}"></i>`).join('');
- $('key').innerHTML=GR.map(g=>`<button data-g="${g[0]}" aria-pressed="${grp===g[0]}" style="border-color:${g[2]}"><b>${n(g)}</b><span>${g[1]}</span></button>`).join('');
+ $('key').innerHTML=GR.map(g=>`<button data-g="${g[0]}" aria-pressed="${grp===g[0]}"><b>${n(g)}</b><span>${g[1]}</span></button>`).join('');
  $('sum').textContent=rows.length?`${c(inTab.appt)} waiting for appointment, ${c(inTab.came)} came to OPD, ${c(r=>r.surgery==='yes')} had surgery.`:'';
- $('tabs').innerHTML=Object.keys(T).map(k=>`<button data-t="${k}" aria-pressed="${k===tab&&!grp}">${T[k]}${k==='chat'?'':' '+c(inTab[k])}</button>`).join('');
+ $('tabs').innerHTML=Object.keys(T).filter(k=>k!=='chat').map(k=>`<button data-t="${k}" aria-pressed="${k===tab&&!grp}">${T[k]} ${c(inTab[k])}</button>`).join('');
+ document.querySelectorAll('#dock [data-t]').forEach(b=>b.setAttribute('aria-pressed',!grp&&b.dataset.t===tab));$('dock').querySelector('em').textContent=c(inTab.mine)||'';$('tools').hidden=$('tabs').hidden=tab==='chat';document.body.classList.toggle('chatting',tab==='chat');
  $('chat').hidden=tab!=='chat';$('list').hidden=tab==='chat';
  $('cl').innerHTML=chat.length?chat.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(m=>`<p><small>${esc(names[m.by]||'Team member')}, ${esc(show(m.at))} ${esc(tm(String(m.at||'').slice(11,16)))}</small>${esc(m.text)}</p>`).join(''):'<p>No messages yet.</p>';
  const q=$('q').value.trim().toLowerCase(),g=GR.find(x=>x[0]===grp);
  const l=rows.filter(q?r=>[r.name,r.phone,r.alt,r.place,r.camp,r.by].join(' ').toLowerCase().includes(q):g?r=>g[3].includes(stat(r)[0]):inTab[tab]).sort((a,b)=>due(b)-due(a)||at(a).localeCompare(at(b))||String(a.name).localeCompare(String(b.name)));
- if(!l.length){$('list').innerHTML=ready&&!err?`<div class="empty"><h2>${rows.length?'Nobody here':'Start your list'}</h2><p>${rows.length?'No patients match this view.':'Add your first patient with the button above.'}</p></div>`:'';return}
+ if(!l.length){$('list').innerHTML=ready&&!err?`<div class="empty"><h2>${rows.length?'Nobody here':'Start your list'}</h2><p>${rows.length?'No patients match this view.':'Tap Add below to begin.'}</p></div>`:'';return}
  $('list').innerHTML=l.map(r=>{const p=digits(r.phone),a=digits(r.alt),x=last(r),k=streak(r),id=esc(r.id),im='',caller=CF.team.find(t=>t.id===r.assign)?.name;
- return `<article class="${im?'':'np'}">${im?`<a href="${im}" target="_blank" rel="noopener"><img src="${im}" alt="Photograph of ${esc(r.name)}" loading="lazy"></a>`:''}<div class="body"><h3><i class="dot" style="background:${stat(r)[2]}"></i>${esc(r.name)}</h3>
- <p><span class="stage">${stat(r)[1]}</span>${[[r.age,r.sex].filter(Boolean).join(', '),r.place,r.camp,r.by,caller&&'Caller: '+caller].filter(Boolean).map(v=>' · '+esc(v)).join('')}</p>
- ${r.booked==='yes'||r.opd==='yes'||r.surgery==='yes'?`<p>${[r.booked==='yes'&&'Appointment '+(show(r.appt)||'booked'),r.opd==='yes'&&'Came to OPD',r.surgery==='yes'&&'Surgery done'].filter(Boolean).map(esc).join(' · ')}</p>`:''}
+ return `<article data-s="${stat(r)[0]}" class="${im?'':'np'}">${im?`<a href="${im}" target="_blank" rel="noopener"><img src="${im}" alt="Photograph of ${esc(r.name)}" loading="lazy"></a>`:''}<div class="body"><h3><i class="dot"></i>${esc(r.name)}</h3>
+ <p><span class="stage">${stat(r)[1]}</span>${[[r.age,r.sex].filter(Boolean).join(', '),r.place,r.camp,r.by,caller&&'Caller: '+caller].filter(Boolean).map(v=>', '+esc(v)).join('')}</p>
+ ${r.booked==='yes'||r.opd==='yes'||r.surgery==='yes'?`<p>${[r.booked==='yes'&&'Appointment '+(show(r.appt)||'booked'),r.opd==='yes'&&'Came to OPD',r.surgery==='yes'&&'Surgery done'].filter(Boolean).map(esc).join(', ')}</p>`:''}
  ${r.provider?`<p>${esc(r.provider)}</p>`:''}${r.comment&&r.comment!==x?.text?`<p>Patient: ${esc(r.comment)}</p>`:''}${r.remarks?`<p>Remarks: ${esc(r.remarks)}</p>`:''}
  ${x?`<p>Last entry ${logLine(x)}</p>`:''}
  ${k>=3?`<p class="warn">${k} calls in a row without a talk. ${a&&a!==p?'Try the alternate number, or a different caller.':'Try a different caller or time, and look for a family number.'}</p>`:''}</div>
  <div class="due ${due(r)?'late':''}">${esc(why(r))}</div>
- <div class="acts"><button class="go" data-l="${id}">Log call or visit</button>${p?`<a href="tel:+91${p}">Call ${p}</a>`:''}${a&&a!==p?`<a href="tel:+91${a}">Call other ${a}</a>`:''}${p?`<a href="https://wa.me/91${p}" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+91${p}">SMS</a>`:''}${r.place?`<a href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(r.place))}" target="_blank" rel="noopener">Map</a>`:''}${r.opd==='yes'?'':`<button data-c="${id}">Came to OPD</button>`}${r.photo?`<button data-ph="${esc(r.photo)}">Photo</button>`:''}<button data-e="${id}">Edit</button></div></article>`}).join('');
+ <div class="main2">${p?`<a class="call" href="tel:+91${p}">Call<small>${p}</small></a>`:''}<button class="go" data-l="${id}">Log<small>call or visit</small></button></div>
+ <div class="acts">${a&&a!==p?`<a href="tel:+91${a}">Other number ${a}</a>`:''}${p?`<a href="https://wa.me/91${p}" target="_blank" rel="noopener">WhatsApp</a><a href="sms:+91${p}">SMS</a>`:''}${r.place?`<a href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(r.place))}" target="_blank" rel="noopener">Map</a>`:''}</div>
+ <details class="more"><summary>More options</summary><div class="acts">${r.opd==='yes'?'':`<button data-c="${id}">Came to OPD</button>`}${r.photo?`<button data-ph="${esc(r.photo)}">Photo</button>`:''}<button data-e="${id}">Edit</button></div></details></article>`}).join('');
 }
 const write=async(fn,ok)=>{if(!db){say('Not connected yet, so nothing was saved.');return false}try{await fn();if(ok)say(ok);return true}catch(e){say('Could not save. Check the connection and try again.');return false}};
 const find=id=>rows.find(r=>r.id===id),nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -343,7 +406,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();const r=find(cur);if(!r)return say
  const o={status:$('l-status').value,log:[...log(r),{at:now(),out:O,text:$('l-note').value.trim(),by:me}],comment:$('l-note').value.trim()||r.comment||'',remarks:$('l-remarks').value.trim(),booked:Y.booked,appt:Y.booked==='yes'?$('l-appt').value:'',opd:Y.opd,surgery:Y.surgery,need:W==='stop'?'no':'yes',next:W==='stop'?'':$('l-date').value,nextT:W==='stop'?'':$('l-time').value};
  $('lsave').disabled=true;if(await write(()=>db.doc('patients/'+cur).update(o),W==='stop'?'Saved. Follow-up closed.':'Saved. Next reminder: '+why({...r,...o})+'.'))$('ldlg').close();$('lsave').disabled=false};
 
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;grp='';$('q').value='';draw()}};
+$('dock').onclick=$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;grp='';$('q').value='';draw();if(e.currentTarget===$('dock'))scrollTo({top:tab==='chat'?0:$('tools').offsetTop-8,behavior:'smooth'})}};
 $('key').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=grp===b.dataset.g?'':b.dataset.g;if(tab==='chat')tab='mine';$('q').value='';draw()}};
 $('q').oninput=()=>{if(tab==='chat')tab='mine';draw()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ph)CF.photo(d.ph);else if(d.e)open(d.e);else if(d.l)openLog(d.l);else if(d.c)write(()=>db.doc('patients/'+d.c).update({opd:'yes'}),'Marked as came to OPD.')};
@@ -356,7 +419,7 @@ function parse(text){const t=tsv(text),h=t[0].map(x=>x.trim().toLowerCase()),b=x
  return t.slice(1).filter(r=>cell(r,'patient name')).map(r=>{const g=k=>cell(r,k),fin=b(g('follow-up done'))==='yes',fur=b(g('needs further')),st=g("what is the patient's").toLowerCase(),sx=g('sex').toLowerCase();let need=b(g('needs follow up')),next=dt(g('next follow-up'));
  if(fin&&fur==='yes'){need='yes';next=dt(g('new follow-up'))}else if(fin&&fur==='no'){need='no';next=''}
  return{provider:g('providers comment'),name:g('patient name'),age:g('age'),sex:/^f/.test(sx)?'Female':/^ma/.test(sx)?'Male':'',regn:dt(g('regn')),phone:g('phone number'),alt:g('alternate phone'),by:g('marketing person'),camp:'',place:g('patient address'),status:ST.find(x=>x[1].toLowerCase()===st)?.[0]||'',comment:g('patient comments'),need,next:need==='yes'?next:'',nextT:'',booked:b(g('book appointment')),appt:dt(g('appointment booking')),opd:b(g('did the patient arrive')),surgery:b(g('was surgery')),remarks:g('additional remarks'),log:g('follow-up comment')?[{at:next||dt(g('timestamp')),out:'done',text:g('follow-up comment'),by:''}]:[]}})}
-$('imp').onclick=()=>{mode='i';$('i-text').value='';$('idlg').showModal()};$('icancel').onclick=()=>$('idlg').close();
+$('imp').onclick=()=>{$('sdlg').close();mode='i';$('i-text').value='';$('idlg').showModal()};$('icancel').onclick=()=>$('idlg').close();
 $('if').onsubmit=async e=>{e.preventDefault();if(!ready||!db)return say('The list is still loading. Try again in a moment.');const p=parse($('i-text').value);if(!p)return say('No "Patient Name" heading found. Copy the heading row too.');
  const key=r=>digits(r.phone)+'|'+String(r.name).toLowerCase(),have=new Set(rows.map(key));let skip=0;const go=p.filter(r=>{const k=key(r);if(have.has(k)){skip++;return false}have.add(k);return true});
  if(await write(async()=>{for(const r of go)await db.doc('patients/p'+nid()).set(r)},`${go.length} patients added, ${skip} already in the list.`))$('idlg').close()};
