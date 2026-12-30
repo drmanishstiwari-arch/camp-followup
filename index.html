@@ -27,9 +27,9 @@ i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 </head><body>
 <style>#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 38%,#14756d,#0b4f4a 62%);color:#fff;cursor:pointer;transition:opacity .35s}
-#splash img{width:min(62vw,270px);aspect-ratio:1;filter:drop-shadow(0 22px 22px #0006)}#splash b{font-size:clamp(30px,8vw,42px);line-height:1.1;margin-top:4px}#splash p{font-size:19px;color:#cfe9e5;max-width:20em;text-wrap:balance}#splash small{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));font-size:15px;color:#cfe9e5}#splash i{font-style:normal;font-size:15px;min-height:24px;color:#cfe9e5}
+#splash img{width:min(62vw,270px);aspect-ratio:1;filter:drop-shadow(0 22px 22px #0006)}#splash b{font-size:clamp(30px,8vw,42px);line-height:1.1;margin-top:4px}#splash p{font-size:19px;color:#cfe9e5;max-width:20em;text-wrap:balance}#splash small{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));font-size:15px;color:#cfe9e5}
 html.starting dialog{visibility:hidden}html.starting{overflow:hidden}</style>
-<div id="splash" role="img" aria-label="Camp follow-up. Cancer patient support, one call at a time."><img id="sp-l" alt=""><b>Camp follow-up</b><p>Cancer patient support, one call at a time</p><i id="sp-m"></i><small>Dr. Manish Tiwari’s care team</small></div>
+<div id="splash" role="img" aria-label="Camp follow-up. Cancer patient support, one call at a time."><img id="sp-l" alt=""><b>Camp follow-up</b><p>Cancer patient support, one call at a time</p><small>Dr. Manish Tiwari’s care team</small></div>
 <script>(()=>{const s=document.getElementById('splash'),h=document.documentElement;let seen=false,mute=false;try{seen=sessionStorage.getItem('cf-splash');sessionStorage.setItem('cf-splash','1');mute=!!localStorage.getItem('cf-mute')}catch{}if(seen)return s.remove();h.classList.add('starting');
 document.getElementById('sp-l').src=matchMedia('(prefers-reduced-motion:reduce)').matches?'still.webp':'logo.webp';
 // Opening music: an original five-second piece, played by the phone itself
@@ -39,10 +39,11 @@ function music(c,t){const out=c.createGain(),comp=c.createDynamicsCompressor(),w
  const hz=m=>440*2**((m-69)/12);
  [[0,[43,55,59,62]],[1.5,[40,52,59,67]],[2.7,[43,55,62,67]]].forEach(([a,k],i)=>k.forEach(m=>{tone(hz(m),a,i<2?2.1:2.6,.085,'triangle',.35,900);tone(hz(m)*1.003,a,i<2?2.1:2.6,.05,'sine',.4,900)}));
  [[.15,74],[.5,79],[.85,83],[1.2,86],[1.75,83],[2.1,88],[2.7,86],[3.05,91]].forEach(([a,m])=>{tone(hz(m),a,1.7,.2,'sine',.008,6000);tone(hz(m)*2,a,.7,.05,'sine',.005,8000);tone(hz(m)*3.01,a,.25,.02,'sine',.003,9000)})}
-let ac=null,on=false,over=false;const go=()=>{if(on||!ac||ac.state!=='running')return;on=true;document.getElementById('sp-m')?.replaceChildren();music(ac,ac.currentTime+.05);setTimeout(()=>ac.close(),7500)};
-if(!mute)try{ac=new(window.AudioContext||webkitAudioContext)();ac.onstatechange=()=>over||go();ac.resume().catch(()=>{});go();setTimeout(()=>{if(!on&&!over)document.getElementById('sp-m').textContent='Tap for music'},350)}catch{}
-const end=()=>{if(over)return;over=true;h.classList.remove('starting');s.style.opacity=0;setTimeout(()=>s.remove(),350);if(!on&&ac)ac.close().catch(()=>{})};
-const tap=()=>{if(over)return;if(on||!ac)return end();ac.resume().then(()=>{go();end()},end)};addEventListener('click',tap,{capture:true});setTimeout(()=>{removeEventListener('click',tap,{capture:true});end()},3400)})()</script>
+let ac=null,on=false,over=false;const go=()=>{if(on||!ac||ac.state!=='running')return;on=true;music(ac,ac.currentTime+.05);setTimeout(()=>ac.close(),7500)};
+// Plays by itself where the phone allows it. Where it does not (iPhone), the first touch in the opening seconds starts it.
+const T=['touchend','pointerup','click','keydown'],nudge=()=>{if(ac&&!on)ac.resume().then(go,()=>{})},stop=()=>T.forEach(t=>removeEventListener(t,nudge,true));
+if(!mute)try{ac=new(window.AudioContext||webkitAudioContext)();ac.onstatechange=go;ac.resume().then(go,()=>{});go();T.forEach(t=>addEventListener(t,nudge,true));setTimeout(()=>{stop();if(!on){on=true;ac.close().catch(()=>{})}},10000)}catch{}
+const end=()=>{if(over)return;over=true;removeEventListener('click',end,true);h.classList.remove('starting');s.style.opacity=0;setTimeout(()=>s.remove(),350)};addEventListener('click',end,true);setTimeout(end,3400)})()</script>
 
 <style>
 header{background:var(--head);color:#fff;padding:28px 0 24px}
