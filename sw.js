@@ -1,7 +1,7 @@
 /* OneSignal push shares this service worker, as in FlapShots and OralWatch */
 try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');}catch(e){}
 /* Only the empty app shell is kept offline. Patient data is never cached. */
-const V='camp-v8',CORE=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','logo.webp','still.webp','ocr.js','scene.webp','i-calls.webp','i-people.webp','i-chat.webp','i-gear.webp'];
+const V='camp-v9',CORE=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','logo.webp','still.webp','ocr.js','scene.webp','i-calls.webp','i-people.webp','i-chat.webp','i-gear.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('camp-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope)||u.pathname.endsWith('.mp3'))return;
