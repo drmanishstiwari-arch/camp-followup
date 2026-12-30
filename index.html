@@ -78,6 +78,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 form h2,form .full{grid-column:1/-1}label{display:grid;gap:4px;font-size:14px;font-weight:600}
 form input,form select,form textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px;font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+.auto{background:light-dark(#fdf3d0,#3a3312)!important}
 #hist{font-size:14px;color:var(--mut);overflow-wrap:anywhere}#hist p{padding:6px 0;border-top:1px solid var(--line)}
 @media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -159,6 +160,7 @@ const caps={db:{doc,collection:k=>({onSnapshot:(f,e)=>{subs[k]=f;if(st)emit()}})
 window.claude={use:async n=>{if(!caps[n])return null;await ready;return caps[n]}};
 let badge=-1;
 window.CF={admin:false,team:[],drawn:n=>{if(!st||n===badge)return;badge=n;if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});document.title=(n?`(${n}) `:'')+'Camp patient follow-up'},
+ read:async b=>(await api('read',{b64:await b64(b)})).slip,
  photo:async id=>{$('ph-img').removeAttribute('src');$('ph-t').textContent='Opening the photograph…';$('pdlg').showModal();try{$('ph-img').src='data:image/jpeg;base64,'+(await api('view',{id})).b64;$('ph-t').textContent=''}catch{$('ph-t').textContent='The photograph could not be opened.'}}};
 // Install: one tap on Android, guided steps on iPhone (Apple allows no direct button)
 let inst=null;const droid=/Android/.test(navigator.userAgent);
@@ -257,7 +259,8 @@ const find=id=>rows.find(r=>r.id===id),nid=()=>Date.now().toString(36)+Math.rand
 // Which questions are visible, same rules as the AppSheet form
 function rules(){const v={next:Y.need==='yes',nextT:Y.need==='yes'};v.done=v.next&&!!$('p-next').value;v.doneC=v.further=v.done&&Y.done==='yes';v.newD=v.further&&Y.further==='yes';v.appt=Y.booked==='yes';
  for(const k in v)$('w-'+k).hidden=!v[k];document.querySelectorAll('[data-yn]').forEach(d=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Y[d.dataset.yn]===b.dataset.v)));return v}
-function open(id){cur=id||null;mode='p';blob=null;const r=id?find(id)||{}:{};Y={};YN.forEach(k=>Y[k]=/^(yes|no)$/.test(r[k])?r[k]:'');Y.done=Y.further='';
+let auto={};const unshade=()=>document.querySelectorAll('.auto').forEach(e=>e.classList.remove('auto'));$('f').addEventListener('input',e=>e.target.classList.remove('auto'));
+function open(id){auto={};unshade();cur=id||null;mode='p';blob=null;const r=id?find(id)||{}:{};Y={};YN.forEach(k=>Y[k]=/^(yes|no)$/.test(r[k])?r[k]:'');Y.done=Y.further='';
  $('ft').textContent=id?'Edit patient':'Add patient';F.forEach(k=>$('p-'+k).value=r[k]||'');$('p-doneC').value='';$('p-newD').value=plus(1);$('p-file').value='';$('ph').textContent=r.photo?'A photograph is saved. Choose a file to replace it.':'';$('ferr').textContent='';
  $('hist').innerHTML=log(r).length?'<h3 style="font-size:16px">Call history</h3>'+log(r).slice().reverse().map(l=>`<p>${logLine(l)}</p>`).join(''):'';
  $('del').hidden=!id||!CF.admin;$('del').textContent='Delete';rules();if(!$('dlg').open)$('dlg').showModal()}
@@ -266,12 +269,11 @@ $('p-next').oninput=rules;$('add').onclick=()=>open();$('cancel').onclick=()=>$(
 
 $('p-file').onchange=async()=>{const f=$('p-file').files[0];blob=null;if(!f)return;$('ph').textContent='Preparing the photograph…';
  try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{$('ph').textContent='This photograph could not be opened. Try a JPG or PNG.';return}
- const mine=blob,can=sample&&(await sample.limits().catch(()=>null))?.images;if(!can){$('ph').textContent='Photograph ready. Type the details below.';return}
- $('ph').textContent='Reading the details from the photograph…';
- try{const o=await sample.json('This photo may show a hospital registration slip or screen from India. Copy out only what is clearly readable. Do not guess. Reply with only JSON: {"name":"","age":"","sex":"Male|Female|Other or empty","regn":"registration date as YYYY-MM-DD or empty (dates are day/month/year)","phone":"10 digits or empty","alt":"second phone, 10 digits or empty","place":""}. Leave a field empty if it is not visible.',{images:mine});
-  if(blob!==mine||mode!=='p')return;let n=0;for(const k of['name','age','sex','regn','phone','alt','place']){const v=typeof o?.[k]==='string'||typeof o?.[k]==='number'?String(o[k]).trim():'';if(!v||$('p-'+k).value)continue;$('p-'+k).value=v;if($('p-'+k).value)n++}
-  $('ph').textContent=n?`${n} details filled from the photograph. Check each one, above all the phone number.`:'No details could be read. Type them below.'}
- catch{if(blob===mine)$('ph').textContent='The details could not be read. Type them below.'}};
+ const mine=blob,boxes=['name','age','sex','regn','phone','alt'];$('ph').textContent='Reading the details from the photograph…';
+ try{const o=await CF.read(mine);if(blob!==mine||mode!=='p')return;let n=0;
+  for(const k of boxes){const e=$('p-'+k),v=String(o?.[k]||'');if(e.value&&e.value!==auto[k])continue;e.value=v;auto[k]=e.value;e.classList.toggle('auto',!!e.value);if(e.value)n++}
+  $('ph').textContent=n?`${n} ${n===1?'detail':'details'} filled from the photograph (shaded boxes). Check each one, above all the phone numbers.`:'No details could be read from this photograph. Type them below.'}
+ catch{if(blob===mine&&mode==='p')$('ph').textContent='The details could not be read. Type them below.'}};
 
 $('f').onsubmit=async e=>{e.preventDefault();const v=rules(),r=cur?find(cur):null,o={};if(cur&&!r)return say('This patient was removed from the list.');
  F.forEach(k=>o[k]=$('p-'+k).value.trim());['need','booked','opd','surgery'].forEach(k=>o[k]=Y[k]);if(!v.next)o.next=o.nextT='';if(!v.appt)o.appt='';
