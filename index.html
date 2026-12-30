@@ -30,19 +30,10 @@ i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right
 #splash img{width:min(62vw,270px);aspect-ratio:1;filter:drop-shadow(0 22px 22px #0006)}#splash b{font-size:clamp(30px,8vw,42px);line-height:1.1;margin-top:4px}#splash p{font-size:20px;font-weight:600;line-height:1.25;color:#14304f;max-width:20em;text-wrap:balance}#splash small{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));font-size:15px;color:#14304f}
 html.starting dialog{visibility:hidden}html.starting{overflow:hidden}</style>
 <div id="splash" role="img" aria-label="Camp follow-up. Cancer patient support, one call at a time."><img id="sp-l" alt=""><b>Camp follow-up</b><p>Cancer patient support, one call at a time</p><small>Dr. Manish Tiwari’s care team</small></div>
-<script>(()=>{const s=document.getElementById('splash'),h=document.documentElement;let seen=false,mute=false;try{seen=sessionStorage.getItem('cf-splash');sessionStorage.setItem('cf-splash','1');mute=!!localStorage.getItem('cf-mute')}catch{}if(seen)return s.remove();h.classList.add('starting');
+<script>(()=>{const s=document.getElementById('splash'),h=document.documentElement;let mute=false,over=false;try{mute=!!localStorage.getItem('cf-mute')}catch{}h.classList.add('starting');
 document.getElementById('sp-l').src=matchMedia('(prefers-reduced-motion:reduce)').matches?'still.webp':'logo.webp';
-// Opening music: an original five-second piece, played by the phone itself
-function music(c,t){const out=c.createGain(),comp=c.createDynamicsCompressor(),wet=c.createGain(),rv=c.createConvolver(),n=c.sampleRate*2.2|0,ir=c.createBuffer(2,n,c.sampleRate);
- for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}rv.buffer=ir;out.gain.value=.5;wet.gain.value=.35;out.connect(comp);out.connect(rv);rv.connect(wet);wet.connect(comp);comp.connect(c.destination);
- const tone=(f,a,d,g,type,at,cut)=>{const o=c.createOscillator(),e=c.createGain(),l=c.createBiquadFilter();o.type=type;o.frequency.value=f;l.type='lowpass';l.frequency.value=cut;e.gain.setValueAtTime(0,t+a);e.gain.linearRampToValueAtTime(g,t+a+at);e.gain.exponentialRampToValueAtTime(.0008,t+a+d);o.connect(l);l.connect(e);e.connect(out);o.start(t+a);o.stop(t+a+d+.05)};
- const hz=m=>440*2**((m-69)/12);
- [[0,[43,55,59,62]],[1.5,[40,52,59,67]],[2.7,[43,55,62,67]]].forEach(([a,k],i)=>k.forEach(m=>{tone(hz(m),a,i<2?2.1:2.6,.085,'triangle',.35,900);tone(hz(m)*1.003,a,i<2?2.1:2.6,.05,'sine',.4,900)}));
- [[.15,74],[.5,79],[.85,83],[1.2,86],[1.75,83],[2.1,88],[2.7,86],[3.05,91]].forEach(([a,m])=>{tone(hz(m),a,1.7,.2,'sine',.008,6000);tone(hz(m)*2,a,.7,.05,'sine',.005,8000);tone(hz(m)*3.01,a,.25,.02,'sine',.003,9000)})}
-let ac=null,on=false,over=false;const go=()=>{if(on||!ac||ac.state!=='running')return;on=true;music(ac,ac.currentTime+.05);setTimeout(()=>ac.close(),7500)};
-// Plays by itself where the phone allows it. Where it does not (iPhone), the first touch in the opening seconds starts it.
-const T=['touchend','pointerup','click','keydown'],nudge=()=>{if(ac&&!on)ac.resume().then(go,()=>{})},stop=()=>T.forEach(t=>removeEventListener(t,nudge,true));
-if(!mute)try{ac=new(window.AudioContext||webkitAudioContext)();ac.onstatechange=go;ac.resume().then(go,()=>{});go();T.forEach(t=>addEventListener(t,nudge,true));setTimeout(()=>{stop();if(!on){on=true;ac.close().catch(()=>{})}},10000)}catch{}
+// Opening music: plays by itself where the phone allows it, otherwise at the first touch in the first minute
+if(!mute){const a=new Audio('open.mp3'),T=['touchend','click','keydown'],t0=Date.now();a.preload='auto';window.CFmusic=a;const stop=()=>T.forEach(t=>removeEventListener(t,play,true)),play=()=>{if(Date.now()-t0>60000)return stop();a.play().then(stop,()=>{})};T.forEach(t=>addEventListener(t,play,true));play();document.addEventListener('visibilitychange',()=>{if(document.hidden){a.pause();stop()}})}
 const end=()=>{if(over)return;over=true;removeEventListener('click',end,true);h.classList.remove('starting');s.style.opacity=0;setTimeout(()=>s.remove(),350)};addEventListener('click',end,true);setTimeout(end,3400)})()</script>
 
 <style>
@@ -288,7 +279,7 @@ addEventListener('DOMContentLoaded',()=>{
  $('t-form').onsubmit=async e=>{e.preventDefault();const n=$('t-name').value.trim();if(n&&await invite({name:n},n))$('t-name').value=''};
  $('g-form').onsubmit=async e=>{e.preventDefault();const c=/[a-f0-9]{40}/.exec($('g-code').value);if(!c)return $('g-msg').textContent='Paste the full link or code you were sent.';code=c[0];$('g-msg').textContent='Checking…';try{await load();LS.set('cf-code',code);$('gate').close()}catch(x){if(x.message!=='code')$('g-msg').textContent='No connection. Try again.'}};
  $('gate').oncancel=e=>e.preventDefault();state();if(!code)gate();else load().catch(()=>setTimeout(()=>load().catch(()=>{}),4000));$('sync-b').onclick=()=>{fails=0;pump()};addEventListener('online',pump);
- const mus=()=>$('s-mus').textContent=LS.get('cf-mute')?'Turn music on':'Turn music off';mus();$('s-mus').onclick=()=>{LS.set('cf-mute',LS.get('cf-mute')?'':'1');mus()};
+ const mus=()=>$('s-mus').textContent=LS.get('cf-mute')?'Turn music on':'Turn music off';mus();$('s-mus').onclick=()=>{const off=LS.get('cf-mute');LS.set('cf-mute',off?'':'1');if(off){window.CFmusic??=new Audio('open.mp3');CFmusic.currentTime=0;CFmusic.play().catch(()=>{})}else window.CFmusic?.pause();mus()};
  if(!navigator.connection?.saveData)setTimeout(()=>{try{ask({fetch:true})}catch{}},6000);
  setInterval(()=>{if(!document.hidden)load().catch(()=>{})},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})})});
 }
